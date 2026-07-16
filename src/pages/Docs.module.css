@@ -1,0 +1,257 @@
+.hero {
+  padding: 64px 32px 24px;
+}
+.h1 {
+  font-size: clamp(34px, 4.2vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin: 0 0 14px;
+}
+.lead {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.69;
+  color: var(--muted);
+  margin: 0;
+  max-width: 640px;
+}
+
+.body {
+  padding: 16px 32px 96px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.sidebar {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.navItem {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--muted);
+  background: transparent;
+  border-left: 2px solid transparent;
+}
+.navActive {
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--s1);
+  border-left: 2px solid #7b42bc;
+}
+.navRef {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.langBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--hair);
+}
+.langLabel {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--subtle);
+  margin-right: 6px;
+}
+.langTab {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+}
+.langTabActive {
+  color: var(--ink);
+  background: var(--s2);
+  border: 1px solid var(--hair-s);
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.stepNum {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand);
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(123, 66, 188, 0.5);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.stepTitle {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  margin: 0;
+}
+.stepDesc {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0 0 14px;
+  max-width: 660px;
+}
+
+/* Code block is always a dark terminal (theme-independent). */
+.codeBlock {
+  background: #0a0a0a;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.codeBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(37, 40, 48, 0.9);
+}
+.dots {
+  display: flex;
+  gap: 6px;
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.codeLang {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: #5f6b7a;
+  margin-left: 4px;
+}
+.codeCopy {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: #5f6b7a;
+  margin-left: auto;
+}
+.pre {
+  margin: 0;
+  padding: 15px 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre;
+  color: #c9ccd2;
+}
+
+.tipCard {
+  background: var(--s1);
+  border: 1px solid rgba(123, 66, 188, 0.4);
+  border-radius: 12px;
+  padding: 26px 28px;
+}
+.tipTitle {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  margin-bottom: 8px;
+}
+.tipDesc {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+.tipBtns {
+  display: flex;
+  gap: 10px;
+}
+.tipPrimary {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--canvas);
+  background: var(--ink);
+  border: none;
+  padding: 11px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tipPrimary:hover {
+  background: var(--inkh);
+}
+.tipSecondary {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--s2);
+  border: 1px solid var(--hair);
+  padding: 11px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tipSecondary:hover {
+  background: var(--s2h);
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .sidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .navRef {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding: 48px 20px 24px;
+  }
+  .body {
+    padding: 16px 20px 64px;
+  }
+}

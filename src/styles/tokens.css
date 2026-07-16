@@ -1,0 +1,105 @@
+/* ============================================================
+   Metriquee design tokens — ported verbatim from the prototype
+   (project/Metriquee Site.dc.html :root / [data-theme="light"]).
+   Dark is the default; [data-theme="light"] overrides on the app root.
+   ============================================================ */
+
+:root {
+  --canvas: #0a0d12;
+  --s1: #141922;
+  --s2: #1e2530;
+  --s2h: #28303c;
+  --ink: #e7eef6;
+  --inkh: #c7d0da;
+  --muted: #aab2bd;
+  --brand: #a066e0;
+  --subtle: #656a76;
+  --nav-bg: rgba(0, 0, 0, 0.82);
+  --hair: rgba(178, 182, 189, 0.1);
+  --hair-s: rgba(178, 182, 189, 0.14);
+  --hair-m: rgba(178, 182, 189, 0.28);
+
+  /* Fixed brand + per-surface accents (independent of theme). */
+  --brand-fixed: #7b42bc;
+  --ac-overview: #7b42bc;
+  --ac-requests: #14c6cb;
+  --ac-endpoints: #1868f2;
+  --ac-exceptions: #f24c53;
+  --ac-runtime: #00ca8e;
+  --ac-health: #ffcf25;
+
+  /* Semantic */
+  --success: #00ca8e;
+  --warning: #ffcf25;
+  --error: #e62b1e;
+  --link: #2b89ff;
+  --link-hover: #5aa5ff;
+  --link-visited: #a737ff;
+
+  --max-w: 1280px;
+}
+
+[data-theme='light'] {
+  --canvas: #eef1f6;
+  --s1: #ffffff;
+  --s2: #e7ebf1;
+  --s2h: #dce1e9;
+  --ink: #1b2430;
+  --inkh: #333b46;
+  --muted: #525a66;
+  --brand: #7b42bc;
+  --subtle: #8a919c;
+  --nav-bg: rgba(238, 241, 246, 0.85);
+  --hair: rgba(11, 15, 20, 0.12);
+  --hair-s: rgba(11, 15, 20, 0.16);
+  --hair-m: rgba(11, 15, 20, 0.24);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--link-hover);
+}
+a:visited {
+  color: var(--link-visited);
+}
+
+::selection {
+  background: rgba(43, 137, 255, 0.35);
+}
+
+@keyframes mq-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Shared helper: page content container. */
+.container {
+  max-width: var(--max-w);
+  margin: 0 auto;
+}
