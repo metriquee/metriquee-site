@@ -14,7 +14,7 @@ export default function Features() {
           <h1 className={styles.h1}>Six surfaces built for the questions engineers actually ask.</h1>
           <p className={styles.lead}>
             What's slow, what's throwing, what's degraded — and the exact request behind it. All from
-            one lightweight collector.
+            one lightweight ingest API.
           </p>
         </div>
       </section>

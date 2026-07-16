@@ -56,7 +56,7 @@ export default function DashboardMock({ screen = 'overview' }: { screen?: Screen
         </nav>
         <div style={{ flex: 'none', padding: '12px 14px', borderTop: '1px solid #212c39', display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#34d399', boxShadow: '0 0 8px #34d39988' }} />
-          <span style={{ fontFamily: MONO, fontSize: 11, color: '#8b97a8' }}>collector · v1.4.2</span>
+          <span style={{ fontFamily: MONO, fontSize: 11, color: '#8b97a8' }}>ingest · v1.4.2</span>
         </div>
       </aside>
 

@@ -56,7 +56,7 @@ export const PAINS: string[] = [
 ];
 export const GAINS: string[] = [
   'Flat per-instance license. Volume never changes the price.',
-  'Collector, dashboard and datastore all run inside your own VPC.',
+  'Ingest API, dashboard and datastore all run inside your own VPC.',
   'Every request captured — no sampling, full fidelity by default.',
   'Open-core and Postgres-backed. Your data, in a schema you own.',
 ];
@@ -81,7 +81,7 @@ export interface Step {
   code: string;
 }
 export const STEPS: Step[] = [
-  { n: '1', title: 'Run the collector', desc: 'One container, language-agnostic. Listens on the OTLP port for your services.', prompt: '$', code: 'docker run -d metriquee/collector' },
+  { n: '1', title: 'Run the ingest API', desc: 'One container, language-agnostic. Listens on the OTLP port for your services.', prompt: '$', code: 'docker run -d metriquee/ingest' },
   { n: '2', title: 'Add the SDK', desc: 'Install the package for your stack — .NET, Node, Python, Go or Java.', prompt: '$', code: 'pip install metriquee' },
   { n: '3', title: 'See first request', desc: 'Wire up the middleware, hit an endpoint, watch it appear live.', prompt: '›', code: 'app.use(metriquee())' },
 ];
@@ -159,7 +159,7 @@ export const FEATURE_ROWS: FeatureRowMeta[] = (['overview', 'requests', 'endpoin
 
 /* ---------- Extra features (Features page) ---------- */
 export const EXTRA_FEATURES: Capability[] = [
-  { name: 'Apps & API keys', icon: ICON.key, accent: 'var(--brand)', desc: 'Manage many apps and environments from one install. Register an app, reveal its key once, and rotate it without redeploying the collector.' },
+  { name: 'Apps & API keys', icon: ICON.key, accent: 'var(--brand)', desc: 'Manage many apps and environments from one install. Register an app, reveal its key once, and rotate it without redeploying the ingest API.' },
   { name: 'Settings & policies', icon: ICON.gear, accent: 'var(--brand)', desc: 'Control exactly what is captured: field-masking rules, body truncation limits, per-environment retention, capture toggles and team access.' },
 ];
 
@@ -260,7 +260,7 @@ export interface TopologyNode {
 }
 export const TOPOLOGY: TopologyNode[] = [
   { name: 'Your app + SDK', sub: 'any language', icon: ICON.code, arrow: true },
-  { name: 'Collector', sub: 'OTLP ingest', icon: ICON.server, arrow: true },
+  { name: 'Ingest API', sub: 'OTLP ingest', icon: ICON.server, arrow: true },
   { name: 'Metriquee', sub: 'dashboard', icon: ICON.grid, arrow: true },
   { name: 'Postgres', sub: 'your database', icon: ICON.db, arrow: false },
 ];
@@ -273,7 +273,7 @@ export interface SecurityCard {
   desc: string;
 }
 export const SECURITY_CARDS: SecurityCard[] = [
-  { name: 'Field masking', icon: ICON.eye, accent: '#7b42bc', desc: 'Declare which headers and body fields to mask or drop. Tokens, cards and PII are redacted at the collector, before anything is stored.' },
+  { name: 'Field masking', icon: ICON.eye, accent: '#7b42bc', desc: 'Declare which headers and body fields to mask or drop. Tokens, cards and PII are redacted at the ingest API, before anything is stored.' },
   { name: 'Body truncation', icon: ICON.code, accent: '#7b42bc', desc: 'Bodies are captured as structured JSON and truncated to a configurable size cap, so a large payload can never bloat or leak into storage.' },
   { name: 'Retention you control', icon: ICON.clock, accent: '#7b42bc', desc: 'Set retention per environment. Data ages out on your schedule, in your database — no vendor holding history hostage.' },
   { name: 'No outbound telemetry', icon: ICON.no, accent: '#7b42bc', desc: 'The only connection to Metriquee is a periodic license heartbeat. Request data is architecturally incapable of reaching us.' },
@@ -282,7 +282,7 @@ export const SECURITY_CARDS: SecurityCard[] = [
 ];
 
 /* ---------- Docs ---------- */
-export const DOC_NAV: string[] = ['Overview', 'Run the collector', 'Add the SDK', 'Configure capture', 'Register an app', 'See your first request'];
+export const DOC_NAV: string[] = ['Overview', 'Run the ingest API', 'Add the SDK', 'Configure capture', 'Register an app', 'See your first request'];
 
 export interface Lang {
   id: string;
@@ -297,35 +297,35 @@ export const LANGS: Lang[] = [
     label: '.NET',
     install: 'dotnet add package Metriquee',
     configLang: 'csharp',
-    config: 'builder.Services.AddMetriquee(o =>\n{\n    o.CollectorUrl = "http://localhost:4318";\n    o.AppName      = "payments-api";\n    o.Environment  = "prod";\n    o.MaskHeaders  = ["authorization", "cookie"];\n});\n\nvar app = builder.Build();\napp.MapMetriquee();',
+    config: 'builder.Services.AddMetriquee(o =>\n{\n    o.IngestUrl    = "http://localhost:4318";\n    o.AppName      = "payments-api";\n    o.Environment  = "prod";\n    o.MaskHeaders  = ["authorization", "cookie"];\n});\n\nvar app = builder.Build();\napp.MapMetriquee();',
   },
   {
     id: 'node',
     label: 'Node.js',
     install: 'npm install @metriquee/node',
     configLang: 'javascript',
-    config: 'const { Metriquee } = require("@metriquee/node");\n\nMetriquee.init({\n  collectorUrl: "http://localhost:4318",\n  appName: "payments-api",\n  environment: "prod",\n  maskHeaders: ["authorization", "cookie"],\n});\n\napp.use(Metriquee.middleware());',
+    config: 'const { Metriquee } = require("@metriquee/node");\n\nMetriquee.init({\n  ingestUrl: "http://localhost:4318",\n  appName: "payments-api",\n  environment: "prod",\n  maskHeaders: ["authorization", "cookie"],\n});\n\napp.use(Metriquee.middleware());',
   },
   {
     id: 'python',
     label: 'Python',
     install: 'pip install metriquee',
     configLang: 'python',
-    config: 'from metriquee import Metriquee\n\nmq = Metriquee(\n    collector_url="http://localhost:4318",\n    app_name="payments-api",\n    environment="prod",\n    mask_headers=["authorization", "cookie"],\n)\n\napp.add_middleware(mq.middleware)',
+    config: 'from metriquee import Metriquee\n\nmq = Metriquee(\n    ingest_url="http://localhost:4318",\n    app_name="payments-api",\n    environment="prod",\n    mask_headers=["authorization", "cookie"],\n)\n\napp.add_middleware(mq.middleware)',
   },
   {
     id: 'go',
     label: 'Go',
     install: 'go get github.com/metriquee/metriquee-go',
     configLang: 'go',
-    config: 'mq := metriquee.New(metriquee.Config{\n    CollectorURL: "http://localhost:4318",\n    AppName:      "payments-api",\n    Environment:  "prod",\n    MaskHeaders:  []string{"authorization", "cookie"},\n})\n\nrouter.Use(mq.Middleware())',
+    config: 'mq := metriquee.New(metriquee.Config{\n    IngestURL:   "http://localhost:4318",\n    AppName:      "payments-api",\n    Environment:  "prod",\n    MaskHeaders:  []string{"authorization", "cookie"},\n})\n\nrouter.Use(mq.Middleware())',
   },
   {
     id: 'java',
     label: 'Java',
     install: 'implementation "io.metriquee:metriquee-spring:1.4"',
     configLang: 'java',
-    config: 'Metriquee.builder()\n    .collectorUrl("http://localhost:4318")\n    .appName("payments-api")\n    .environment("prod")\n    .maskHeaders("authorization", "cookie")\n    .register();',
+    config: 'Metriquee.builder()\n    .ingestUrl("http://localhost:4318")\n    .appName("payments-api")\n    .environment("prod")\n    .maskHeaders("authorization", "cookie")\n    .register();',
   },
 ];
 
@@ -340,23 +340,23 @@ export function buildDocSteps(l: Lang): DocStep[] {
   return [
     {
       n: '1',
-      title: 'Run the collector',
+      title: 'Run the ingest API',
       lang: 'bash',
-      desc: 'The collector receives telemetry over OTLP and writes to your Postgres. It is language-agnostic — run one per environment, beside your services.',
-      code: 'docker run -d --name metriquee-collector \\\n  -p 4318:4318 \\\n  -e MQ_POSTGRES="Host=db;Database=metriquee" \\\n  metriquee/collector:latest',
+      desc: 'The ingest API receives telemetry over OTLP and writes to your Postgres. It is language-agnostic — run one per environment, beside your services.',
+      code: 'docker run -d --name metriquee-ingest \\\n  -p 4318:4318 \\\n  -e MQ_POSTGRES="Host=db;Database=metriquee" \\\n  metriquee/ingest:latest',
     },
     {
       n: '2',
       title: 'Add the SDK',
       lang: 'bash',
-      desc: `Install the Metriquee package for ${l.label}. Every supported language ships its own idiomatic SDK against the same collector.`,
+      desc: `Install the Metriquee package for ${l.label}. Every supported language ships its own idiomatic SDK against the same ingest API.`,
       code: l.install,
     },
     {
       n: '3',
       title: 'Configure capture',
       lang: l.configLang,
-      desc: 'Point the SDK at the collector and register the middleware. Masking and truncation have safe defaults you can tighten later.',
+      desc: 'Point the SDK at the ingest API and register the middleware. Masking and truncation have safe defaults you can tighten later.',
       code: l.config,
     },
     {

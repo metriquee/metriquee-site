@@ -15,7 +15,7 @@ export default function Home() {
 
   const copy = () => {
     try {
-      navigator.clipboard.writeText('docker run -d -p 4318:4318 metriquee/collector:latest');
+      navigator.clipboard.writeText('docker run -d -p 4318:4318 metriquee/ingest:latest');
     } catch {
       /* ignore */
     }
@@ -39,12 +39,12 @@ export default function Home() {
             <h1 className={styles.h1}>Observability that never leaves your infrastructure.</h1>
             <p className={styles.lead}>
               Metriquee is a self-hosted dashboard for the services you run — requests, exceptions,
-              endpoints, runtime and health in one place. One collector, with SDKs for .NET, Node,
+              endpoints, runtime and health in one place. One ingest API, with SDKs for .NET, Node,
               Python, Go and Java. Deploy it inside your own VPC and own every byte of telemetry.
             </p>
             <div className={styles.cmd}>
               <span className={styles.cmdDollar}>$</span>
-              <span className={styles.cmdText}>docker run -d metriquee/collector</span>
+              <span className={styles.cmdText}>docker run -d metriquee/ingest</span>
               <button onClick={copy} className={styles.copyBtn} style={{ color: copied ? '#00ca8e' : 'var(--muted)' }}>
                 {copied ? 'copied' : 'copy'}
               </button>
@@ -117,7 +117,7 @@ export default function Home() {
         <div className="container">
           <div className={styles.capHead}>
             <div>
-              <div className={ui.eyebrow} style={{ marginBottom: 14 }}>One collector, eight surfaces</div>
+              <div className={ui.eyebrow} style={{ marginBottom: 14 }}>One ingest API, eight surfaces</div>
               <h2 className={styles.h2Mid}>Everything you check when something's on fire.</h2>
             </div>
             <button className={ui.linkBlue} onClick={() => navigate('/features')}>Explore all features →</button>
@@ -152,7 +152,7 @@ export default function Home() {
             <div className={ui.eyebrow} style={{ marginBottom: 16 }}>Data ownership</div>
             <h2 className={styles.ownTitle}>Your telemetry never leaves your network.</h2>
             <p className={styles.ownLead}>
-              The collector, the dashboard, and the datastore all run inside your VPC. Metriquee's
+              The ingest API, the dashboard, and the datastore all run inside your VPC. Metriquee's
               licensing server only ever sees a heartbeat — never a request body, never a stack trace,
               never a customer record.
             </p>
@@ -203,7 +203,7 @@ export default function Home() {
           <div className={styles.finalGlow} />
           <div className={styles.finalInner}>
             <h2 className={styles.h2Big}>Keep your data. Keep your dashboard.</h2>
-            <p className={styles.finalLead}>Spin up the collector in minutes. Free and self-hosted, forever.</p>
+            <p className={styles.finalLead}>Spin up the ingest API in minutes. Free and self-hosted, forever.</p>
             <div className={styles.finalBtns}>
               <button className={ui.btnPrimary} style={{ padding: '13px 24px' }} onClick={() => navigate('/docs')}>Start self-hosting</button>
               <button className={ui.btnSecondary} style={{ padding: '13px 24px' }} onClick={() => navigate('/pricing')}>See pricing</button>
