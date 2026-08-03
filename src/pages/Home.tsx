@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import ScreenFrame from '../components/ScreenFrame';
 import FeatureRow from '../components/FeatureRow';
 import Marquee from '../components/Marquee';
 import { Icon } from '../components/Icon';
-import { CAPABILITIES, GAINS, HOME_ROWS, OWNERSHIP, PAINS, STEPS } from '../lib/content';
+import { CAPABILITIES, GAINS, HOME_ROWS, INSTALL_METHODS, OWNERSHIP, PAINS, STEPS } from '../lib/content';
 import ui from './ui.module.css';
 import styles from './Home.module.css';
 
@@ -15,7 +15,7 @@ export default function Home() {
 
   const copy = () => {
     try {
-      navigator.clipboard.writeText('docker run -d -p 4318:4318 metriquee/ingest:latest');
+      navigator.clipboard.writeText(INSTALL_METHODS[0].code);
     } catch {
       /* ignore */
     }
@@ -28,8 +28,6 @@ export default function Home() {
     <div>
       {/* HERO */}
       <section className={styles.hero}>
-        <div className={styles.heroGrid} />
-        <div className={styles.heroGlow} />
         <div className={`container ${styles.heroInner}`}>
           <div>
             <div className={styles.badge}>
@@ -39,16 +37,23 @@ export default function Home() {
             <h1 className={styles.h1}>Observability that never leaves your infrastructure.</h1>
             <p className={styles.lead}>
               Metriquee is a self-hosted dashboard for the services you run — requests, exceptions,
-              endpoints, runtime and health in one place. One ingest API, with SDKs for .NET, Node,
-              Python, Go and Java. Deploy it inside your own VPC and own every byte of telemetry.
+              endpoints, runtime and health in one place. One ingest API, with drop-in middleware for
+              ASP.NET Core. Deploy it inside your own VPC and own every byte of telemetry.
             </p>
             <div className={styles.cmd}>
               <span className={styles.cmdDollar}>$</span>
-              <span className={styles.cmdText}>docker run -d metriquee/ingest</span>
-              <button onClick={copy} className={styles.copyBtn} style={{ color: copied ? '#00ca8e' : 'var(--muted)' }}>
+              {/* Full command, so Copy yields something that actually runs; the
+                  box ellipsizes it visually. */}
+              <span className={styles.cmdText}>{INSTALL_METHODS[0].code}</span>
+              <button onClick={copy} className={styles.copyBtn} style={{ color: copied ? 'var(--mq-success)' : 'var(--mq-charcoal)' }}>
                 {copied ? 'copied' : 'copy'}
               </button>
             </div>
+            <p className={styles.cmdHint}>
+              The guided installer — checks Docker, asks a few questions, writes a{' '}
+              <code>.env</code>, and brings the whole stack up with Compose. Windows? Use the
+              PowerShell one-liner in the <Link to="/docs">quickstart</Link>.
+            </p>
             <div className={styles.ctaRow}>
               <button className={ui.btnPrimary} onClick={() => navigate('/docs')}>Start self-hosting</button>
               <button className={ui.btnSecondary} onClick={() => {}}>View live demo</button>
@@ -87,7 +92,7 @@ export default function Home() {
               <div className={styles.pointList}>
                 {PAINS.map((p, i) => (
                   <div key={i} className={styles.point}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e62b1e" strokeWidth="2.2" strokeLinecap="round" className={styles.pointIcon}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" className={styles.pointIcon} style={{ stroke: 'var(--mq-critical)' }}>
                       <path d="M18 6L6 18M6 6l12 12" />
                     </svg>
                     <span className={styles.pointMuted}>{p}</span>
@@ -100,7 +105,7 @@ export default function Home() {
               <div className={styles.pointList}>
                 {GAINS.map((g, i) => (
                   <div key={i} className={styles.point}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00ca8e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={styles.pointIcon}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={styles.pointIcon} style={{ stroke: 'var(--mq-success)' }}>
                       <path d="M20 6L9 17l-5-5" />
                     </svg>
                     <span className={styles.pointInk}>{g}</span>
@@ -163,7 +168,7 @@ export default function Home() {
           <div className={styles.ownList}>
             {OWNERSHIP.map((o, i) => (
               <div key={i} className={styles.ownItem}>
-                <Icon d={o.icon} size={18} stroke="#7b42bc" strokeWidth={1.8} style={{ flex: 'none' }} />
+                <Icon d={o.icon} size={18} stroke="var(--mq-primary)" strokeWidth={1.8} style={{ flex: 'none' }} />
                 <span className={styles.ownItemText}>{o.t}</span>
               </div>
             ))}
@@ -200,13 +205,12 @@ export default function Home() {
       {/* FINAL CTA */}
       <section className={styles.sectionTight}>
         <div className={`container ${styles.finalCta}`}>
-          <div className={styles.finalGlow} />
           <div className={styles.finalInner}>
             <h2 className={styles.h2Big}>Keep your data. Keep your dashboard.</h2>
-            <p className={styles.finalLead}>Spin up the ingest API in minutes. Free and self-hosted, forever.</p>
+            <p className={styles.finalLead}>One installer brings up the whole stack. Free and self-hosted, forever.</p>
             <div className={styles.finalBtns}>
-              <button className={ui.btnPrimary} style={{ padding: '13px 24px' }} onClick={() => navigate('/docs')}>Start self-hosting</button>
-              <button className={ui.btnSecondary} style={{ padding: '13px 24px' }} onClick={() => navigate('/pricing')}>See pricing</button>
+              <button className={styles.ctaDarkPrimary} onClick={() => navigate('/docs')}>Start self-hosting</button>
+              <button className={styles.ctaDarkSecondary} onClick={() => navigate('/pricing')}>See pricing</button>
             </div>
           </div>
         </div>

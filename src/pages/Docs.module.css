@@ -1,29 +1,34 @@
+/* Docs — sidebar + stepped quickstart. */
+
 .hero {
-  padding: 64px 32px 24px;
+  padding: var(--sp-section) var(--sp-xxl) var(--sp-xl);
 }
+/* display-lg rather than hero-display: this is a utility page, not a
+   marketing opener. */
 .h1 {
-  font-size: clamp(34px, 4.2vw, 56px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-  margin: 0 0 14px;
+  font-size: var(--fs-display);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-display);
+  font-feature-settings: var(--ff-heading);
+  letter-spacing: 0;
+  margin: 0 0 var(--sp-base);
 }
 .lead {
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.69;
-  color: var(--muted);
+  font-size: var(--fs-subtitle);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-subtitle);
+  color: var(--mq-slate);
   margin: 0;
   max-width: 640px;
 }
 
 .body {
-  padding: 16px 32px 96px;
+  padding: var(--sp-base) var(--sp-xxl) var(--sp-section-lg);
 }
 .layout {
   display: grid;
   grid-template-columns: 220px 1fr;
-  gap: 48px;
+  gap: var(--sp-section-sm);
   align-items: start;
 }
 
@@ -32,119 +37,136 @@
   top: 88px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sp-xxs);
 }
 .navItem {
-  font-size: 14px;
-  font-weight: 500;
-  padding: 8px 11px;
-  border-radius: 8px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-sm);
+  padding: var(--sp-xs) var(--sp-base);
+  border-radius: var(--r-full);
   cursor: pointer;
-  color: var(--muted);
+  color: var(--mq-slate);
   background: transparent;
-  border-left: 2px solid transparent;
+  border: 1px solid transparent;
 }
-.navActive {
-  font-weight: 600;
-  color: var(--ink);
-  background: var(--s1);
-  border-left: 2px solid #7b42bc;
+.navItem:hover {
+  color: var(--mq-ink-deep);
+  background: var(--mq-surface-soft);
+}
+/* Active section reads as a filled pill tab, matching the top nav. */
+.navActive,
+.navActive:hover {
+  font-weight: var(--fw-bold);
+  color: var(--mq-canvas);
+  background: var(--mq-ink-deep);
+  border-color: var(--mq-ink-deep);
 }
 .navRef {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--hair);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--muted);
+  margin-top: var(--sp-base);
+  padding-top: var(--sp-base);
+  border-top: 1px solid var(--mq-hairline-soft);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-steel);
 }
 
 .main {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: var(--sp-xxxl);
 }
 
 .langBar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--hair);
+  gap: var(--sp-xs);
+  padding-bottom: var(--sp-xl);
+  border-bottom: 1px solid var(--mq-hairline-soft);
 }
 .langLabel {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-caption);
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: var(--subtle);
-  margin-right: 6px;
+  color: var(--mq-stone);
+  margin-right: var(--sp-xxs);
 }
+/* button-pill-tab */
 .langTab {
-  font-size: 13px;
-  font-weight: 600;
-  padding: 7px 14px;
-  border-radius: 8px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-sm);
+  padding: var(--sp-xs) var(--sp-base);
+  border-radius: var(--r-full);
   cursor: pointer;
-  color: var(--muted);
-  background: transparent;
-  border: 1px solid transparent;
+  color: var(--mq-ink);
+  background: var(--mq-canvas);
+  border: 1px solid var(--mq-hairline);
 }
 .langTabActive {
-  color: var(--ink);
-  background: var(--s2);
-  border: 1px solid var(--hair-s);
+  color: var(--mq-canvas);
+  background: var(--mq-ink-deep);
+  border-color: var(--mq-ink-deep);
 }
 
 .stepHead {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: var(--sp-md);
+  margin-bottom: var(--sp-sm);
 }
+/* Circular cobalt step counter, matching the homepage quickstart. */
 .stepNum {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--brand);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--mq-on-primary);
+  background: var(--mq-primary);
   width: 28px;
   height: 28px;
-  border: 1px solid rgba(123, 66, 188, 0.5);
-  border-radius: 8px;
+  border-radius: var(--r-circle);
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
 }
+/* heading-sm */
 .stepTitle {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-h3);
+  font-feature-settings: var(--ff-heading);
+  letter-spacing: 0;
   margin: 0;
 }
 .stepDesc {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--muted);
-  margin: 0 0 14px;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-body);
+  color: var(--mq-slate);
+  margin: 0 0 var(--sp-base);
   max-width: 660px;
 }
 
-/* Code block is always a dark terminal (theme-independent). */
+/* Code block stays a dark terminal in both themes — it represents a shell,
+   not a page surface, so it sits outside the light/dark token ramp. */
 .codeBlock {
   background: #0a0a0a;
-  border: 1px solid var(--hair);
-  border-radius: 8px;
+  border: 1px solid var(--mq-hairline-soft);
+  border-radius: var(--r-xl);
   overflow: hidden;
 }
 .codeBar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-bottom: 1px solid rgba(37, 40, 48, 0.9);
+  gap: var(--sp-xs);
+  padding: var(--sp-sm) var(--sp-base);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .dots {
   display: flex;
@@ -154,24 +176,24 @@
   display: inline-block;
   width: 9px;
   height: 9px;
-  border-radius: 50%;
+  border-radius: var(--r-circle);
 }
 .codeLang {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
-  color: #5f6b7a;
-  margin-left: 4px;
+  color: #6b7785;
+  margin-left: var(--sp-xxs);
 }
 .codeCopy {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
-  color: #5f6b7a;
+  color: #6b7785;
   margin-left: auto;
 }
 .pre {
   margin: 0;
-  padding: 15px 16px;
-  font-family: 'IBM Plex Mono', monospace;
+  padding: var(--sp-base);
+  font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.7;
   overflow-x: auto;
@@ -179,68 +201,228 @@
   color: #c9ccd2;
 }
 
-.tipCard {
-  background: var(--s1);
-  border: 1px solid rgba(123, 66, 188, 0.4);
-  border-radius: 12px;
-  padding: 26px 28px;
+/* Agent packages — radio-option cards: selection is a 2px cobalt rule,
+   never a fill. Unpublished languages are disabled rather than hidden. */
+.pkgGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-md);
 }
+.pkgCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-xs);
+  text-align: left;
+  font-family: inherit;
+  background: var(--mq-surface);
+  border: 1px solid var(--mq-hairline);
+  border-radius: var(--r-xl);
+  padding: var(--sp-lg);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.pkgCard:hover {
+  border-color: var(--mq-ink-deep);
+}
+.pkgCardActive,
+.pkgCardActive:hover {
+  border: 2px solid var(--mq-primary-deep);
+  padding: 19px;
+}
+.pkgCardSoon,
+.pkgCardSoon:hover {
+  cursor: not-allowed;
+  background: var(--mq-surface-soft);
+  border-color: var(--mq-hairline-soft);
+}
+
+.pkgHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-xs);
+}
+/* subtitle-lg */
+.pkgName {
+  font-size: var(--fs-subtitle);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-subtitle);
+  color: var(--mq-ink-deep);
+}
+.pkgCardSoon .pkgName {
+  color: var(--mq-steel);
+}
+
+.pkgBadge,
+.pkgBadgeSoon {
+  flex: none;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-caption);
+  border-radius: var(--r-full);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.pkgBadge {
+  background: var(--mq-success);
+  color: var(--mq-canvas);
+}
+.pkgBadgeSoon {
+  background: transparent;
+  border: 1px solid var(--mq-hairline);
+  color: var(--mq-stone);
+}
+
+.pkgSub {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-slate);
+}
+.pkgCardSoon .pkgSub {
+  color: var(--mq-stone);
+}
+
+.pkgInstall,
+.pkgInstallEmpty {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  margin-top: var(--sp-xxs);
+  padding: var(--sp-xs) var(--sp-md);
+  border-radius: var(--r-lg);
+  background: var(--mq-surface-soft);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pkgInstall {
+  color: var(--mq-ink-deep);
+}
+.pkgInstallEmpty {
+  background: transparent;
+  color: var(--mq-stone);
+  padding-left: 0;
+}
+
+@media (max-width: 620px) {
+  .pkgGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Ports — tech-specs-table: key/value rows on hairline-soft separators. */
+.portsCard {
+  background: var(--mq-surface);
+  border: 1px solid var(--mq-hairline-soft);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
+.portRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-base);
+  padding: var(--sp-md) var(--sp-lg);
+  border-bottom: 1px solid var(--mq-hairline-soft);
+}
+.portRow:last-child {
+  border-bottom: none;
+}
+.portUrl {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--mq-primary);
+}
+.portService {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-ink);
+}
+
+/* Callout carries the cobalt informational treatment. */
+.tipCard {
+  background: var(--mq-surface-soft);
+  border: 1px solid var(--mq-hairline-soft);
+  border-radius: var(--r-xxl);
+  padding: var(--sp-xxl);
+}
+/* heading-sm */
 .tipTitle {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.2px;
-  margin-bottom: 8px;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-h3);
+  font-feature-settings: var(--ff-heading);
+  letter-spacing: 0;
+  color: var(--mq-ink-deep);
+  margin-bottom: var(--sp-xs);
 }
 .tipDesc {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--muted);
-  margin: 0 0 18px;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-body);
+  color: var(--mq-slate);
+  margin: 0 0 var(--sp-lg);
+}
+.tipDesc code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  background: var(--mq-canvas);
+  border: 1px solid var(--mq-hairline-soft);
+  color: var(--mq-ink-deep);
 }
 .tipBtns {
   display: flex;
-  gap: 10px;
+  gap: var(--sp-md);
+  flex-wrap: wrap;
 }
 .tipPrimary {
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--canvas);
-  background: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-sm);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-on-ink-button);
+  background: var(--mq-ink-button);
   border: none;
-  padding: 11px 18px;
-  border-radius: 8px;
+  padding: 14px 30px;
+  border-radius: var(--r-full);
   cursor: pointer;
 }
-.tipPrimary:hover {
-  background: var(--inkh);
+.tipPrimary:active {
+  background: var(--mq-charcoal);
 }
 .tipSecondary {
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-  background: var(--s2);
-  border: 1px solid var(--hair);
-  padding: 11px 18px;
-  border-radius: 8px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-sm);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-ink-deep);
+  background: transparent;
+  border: 2px solid var(--mq-ink-deep);
+  padding: 12px 28px;
+  border-radius: var(--r-full);
   cursor: pointer;
 }
 .tipSecondary:hover {
-  background: var(--s2h);
+  background: var(--mq-canvas);
 }
 
 @media (max-width: 860px) {
   .layout {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: var(--sp-xl);
   }
   .sidebar {
     position: static;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--sp-xs);
   }
   .navRef {
     display: none;
@@ -249,9 +431,9 @@
 
 @media (max-width: 760px) {
   .hero {
-    padding: 48px 20px 24px;
+    padding: var(--sp-section-sm) var(--sp-lg) var(--sp-xl);
   }
   .body {
-    padding: 16px 20px 64px;
+    padding: var(--sp-base) var(--sp-lg) var(--sp-section);
   }
 }

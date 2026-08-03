@@ -1,18 +1,11 @@
+/* Pricing — the one marketing surface that is genuinely a commerce flow,
+   so this is where the cobalt buy-CTA is allowed to appear. */
+
 .hero {
-  padding: 80px 32px 44px;
+  padding: var(--sp-section-lg) var(--sp-xxl) var(--sp-xxxl);
   text-align: center;
   position: relative;
   overflow: hidden;
-}
-.heroGlow {
-  position: absolute;
-  top: -160px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 700px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(123, 66, 188, 0.18), transparent 62%);
-  pointer-events: none;
 }
 .heroInner {
   position: relative;
@@ -20,130 +13,164 @@
   margin: 0 auto;
 }
 .h1 {
-  font-size: clamp(36px, 4.6vw, 64px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin: 0 0 18px;
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-hero);
+  font-feature-settings: var(--ff-heading);
+  letter-spacing: 0;
+  margin: 0 0 var(--sp-lg);
 }
 .lead {
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.69;
-  color: var(--muted);
+  font-size: var(--fs-subtitle);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-subtitle);
+  color: var(--mq-slate);
   margin: 0;
 }
 
-/* ---- tiers ---- */
+/* ---- tiers ---- card-checkout-summary chrome ---- */
 .tiersSection {
-  padding: 16px 32px 48px;
+  padding: var(--sp-base) var(--sp-xxl) var(--sp-section-sm);
 }
 .tiers {
   max-width: 1200px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: var(--sp-lg);
   align-items: stretch;
 }
 .card {
   position: relative;
-  background: var(--s1);
-  border: 1px solid var(--hair);
-  border-radius: 12px;
-  padding: 32px;
+  background: var(--mq-surface);
+  border: 1px solid var(--mq-hairline-soft);
+  border-radius: var(--r-xl);
+  padding: var(--sp-xxl);
   display: flex;
   flex-direction: column;
 }
+/* Selected-plan signalling reuses radio-option-selected: a 2px cobalt
+   rule plus the commerce-panel elevation. */
 .cardHi {
-  background: var(--s2);
-  border: 1px solid rgba(123, 66, 188, 0.5);
+  border: 2px solid var(--mq-primary);
+  padding: 31px;
+  box-shadow: var(--elev-2);
 }
 .badge {
   align-self: flex-start;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-caption);
   letter-spacing: 0.6px;
   text-transform: uppercase;
   padding: 4px 10px;
-  border-radius: 9999px;
-  margin-bottom: 20px;
-  color: var(--muted);
-  border: 1px solid var(--hair);
+  border-radius: var(--r-full);
+  margin-bottom: var(--sp-lg);
+  color: var(--mq-steel);
+  border: 1px solid var(--mq-hairline);
   background: transparent;
 }
+/* Soft cobalt informational tint — primary-soft at 15% alpha. */
 .badgeHi {
-  color: var(--brand);
-  border: 1px solid rgba(123, 66, 188, 0.5);
-  background: rgba(123, 66, 188, 0.12);
+  color: var(--mq-primary);
+  border-color: transparent;
+  background: rgba(0, 145, 255, 0.15);
 }
+/* heading-md */
 .tierName {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.6px;
-  color: var(--ink);
-  margin-bottom: 6px;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-h2);
+  font-feature-settings: var(--ff-heading);
+  letter-spacing: 0;
+  color: var(--mq-ink-deep);
+  margin-bottom: var(--sp-xxs);
 }
 .tagline {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--muted);
-  line-height: 1.5;
-  margin-bottom: 24px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-slate);
+  line-height: var(--lh-sm);
+  margin-bottom: var(--sp-xl);
   min-height: 42px;
 }
 .priceRow {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  margin-bottom: 4px;
+  gap: var(--sp-xxs);
+  margin-bottom: var(--sp-xxs);
 }
 .price {
-  font-size: 40px;
-  font-weight: 700;
-  letter-spacing: -1px;
-  color: var(--ink);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  font-feature-settings: var(--ff-heading);
+  color: var(--mq-ink-deep);
+  line-height: 1.1;
 }
 .unit {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--subtle);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-steel);
 }
 .sub {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--subtle);
-  margin-bottom: 24px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-caption);
+  color: var(--mq-steel);
+  margin-bottom: var(--sp-xl);
 }
+
+/* button-buy-cta / button-secondary, full width in the purchase panel */
 .tierBtn {
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-sm);
+  letter-spacing: var(--ls-sm);
   width: 100%;
-  padding: 11px;
-  border-radius: 8px;
+  padding: 14px 30px;
+  border-radius: var(--r-full);
   cursor: pointer;
+  border: none;
+  color: var(--mq-on-primary);
+  background: var(--mq-primary);
 }
+.tierBtn:active {
+  background: var(--mq-primary-deep);
+}
+.tierBtnGhost {
+  color: var(--mq-ink-deep);
+  background: transparent;
+  border: 2px solid var(--mq-ink-deep);
+  padding: 12px 28px;
+}
+.tierBtnGhost:active {
+  background: var(--mq-surface-soft);
+}
+
 .divider {
   height: 1px;
-  background: var(--hair);
-  margin: 24px 0;
+  background: var(--mq-hairline-soft);
+  margin: var(--sp-xl) 0;
 }
 .incLabel {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-caption);
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: var(--subtle);
-  margin-bottom: 16px;
+  color: var(--mq-steel);
+  margin-bottom: var(--sp-base);
 }
 .featureList {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--sp-md);
 }
 .feature {
   display: flex;
-  gap: 10px;
+  gap: var(--sp-sm);
   align-items: flex-start;
 }
 .featureCheck {
@@ -151,21 +178,22 @@
   margin-top: 3px;
 }
 .featureText {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-sm);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-ink);
 }
 
-/* ---- comparison ---- */
+/* ---- comparison — tech-specs-table ---- */
 .compareSection {
-  padding: 24px 32px 48px;
+  padding: var(--sp-xl) var(--sp-xxl) var(--sp-section-sm);
 }
 .compareTable {
   max-width: 1200px;
-  background: var(--s1);
-  border: 1px solid var(--hair);
-  border-radius: 12px;
+  background: var(--mq-surface);
+  border: 1px solid var(--mq-hairline-soft);
+  border-radius: var(--r-xl);
   overflow: hidden;
 }
 .compareScroll {
@@ -174,75 +202,89 @@
 .compareHead {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr;
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--hair);
-  font-size: 14px;
-  font-weight: 600;
+  padding: var(--sp-base) var(--sp-xl);
+  border-bottom: 1px solid var(--mq-hairline-soft);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-sm);
 }
 .compareRow {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr;
-  padding: 14px 24px;
-  border-bottom: 1px solid var(--hair);
+  padding: var(--sp-base) var(--sp-xl);
+  border-bottom: 1px solid var(--mq-hairline-soft);
   align-items: center;
 }
+.compareRow:last-child {
+  border-bottom: none;
+}
+/* spec label — body-sm-bold left, values body-sm centred */
 .compareLabel {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-ink);
 }
 .cell {
   text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-sm);
 }
 .cell_check {
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
 .cell_dash {
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .cell_text {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
 }
 
-/* ---- faq ---- */
+/* ---- faq — faq-accordion-item chrome ---- */
 .faqSection {
-  padding: 24px 32px 96px;
+  padding: var(--sp-xl) var(--sp-xxl) var(--sp-section-lg);
 }
 .faqInner {
   max-width: 860px;
   margin: 0 auto;
 }
 .faqH2 {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.6px;
-  margin: 0 0 24px;
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-h1);
+  font-feature-settings: var(--ff-heading);
+  letter-spacing: 0;
+  margin: 0 0 var(--sp-xl);
   text-align: center;
 }
+/* FAQ stacks tighten to 32px rhythm */
 .faqList {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--sp-md);
 }
 .faqCard {
-  background: var(--s1);
-  border: 1px solid var(--hair);
-  border-radius: 12px;
-  padding: 20px 24px;
+  background: var(--mq-surface);
+  border: 1px solid var(--mq-hairline-soft);
+  border-radius: var(--r-xl);
+  padding: var(--sp-xl);
 }
+/* subtitle-lg */
 .faqQ {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.2px;
-  color: var(--ink);
-  margin-bottom: 8px;
+  font-size: var(--fs-subtitle);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-subtitle);
+  color: var(--mq-ink-deep);
+  margin-bottom: var(--sp-xs);
 }
 .faqA {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--muted);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-body);
+  color: var(--mq-slate);
 }
 
 @media (max-width: 920px) {
@@ -255,19 +297,19 @@
 
 @media (max-width: 760px) {
   .hero {
-    padding: 56px 20px 32px;
+    padding: var(--sp-section-sm) var(--sp-lg) var(--sp-xxl);
   }
   .tiersSection {
-    padding: 16px 20px 40px;
+    padding: var(--sp-base) var(--sp-lg) var(--sp-xxxl);
   }
   .compareSection {
-    padding: 24px 20px 40px;
+    padding: var(--sp-xl) var(--sp-lg) var(--sp-xxxl);
   }
   .compareTable {
     /* let the fixed-min-width grid scroll horizontally on small screens */
     overflow-x: auto;
   }
   .faqSection {
-    padding: 24px 20px 64px;
+    padding: var(--sp-xl) var(--sp-lg) var(--sp-section);
   }
 }

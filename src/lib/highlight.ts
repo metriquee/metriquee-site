@@ -17,12 +17,14 @@ export function hi(code: string, lang: string): string {
     'const', 'let', 'var', 'new', 'return', 'import', 'from', 'package', 'public', 'private',
     'protected', 'void', 'using', 'await', 'async', 'class', 'func', 'def', 'val', 'fun',
     'require', 'if', 'else', 'int', 'string', 'implementation', 'type', 'interface',
+    'sealed', 'true', 'false', 'null',
   ]);
   const cmds = new Set([
     'docker', 'dotnet', 'npm', 'pip', 'pip3', 'go', 'curl', 'export', 'mvn', 'gradle',
-    'yarn', 'npx', 'pnpm',
+    'yarn', 'npx', 'pnpm', 'cd', 'cp', 'irm', 'iex',
   ]);
-  const hashComment = lang === 'bash' || lang === 'python' || lang === 'ruby';
+  const hashComment =
+    lang === 'bash' || lang === 'python' || lang === 'ruby' || lang === 'powershell';
   const re = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\/\/[^\n]*)|(\d[\d.]+|\d)|([A-Za-z_$@][\w$]*)/g;
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

@@ -1,103 +1,108 @@
+/* Features page — centred display hero, alternating rows, 2-up extras. */
+
 .hero {
-  padding: 80px 32px 8px;
+  padding: var(--sp-section-lg) var(--sp-xxl) var(--sp-xs);
   text-align: center;
   position: relative;
   overflow: hidden;
-}
-.heroGlow {
-  position: absolute;
-  top: -160px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 700px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(123, 66, 188, 0.2), transparent 62%);
-  pointer-events: none;
 }
 .heroInner {
   position: relative;
   max-width: 820px;
   margin: 0 auto;
 }
+/* hero-display */
 .h1 {
-  font-size: clamp(36px, 4.6vw, 64px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin: 0 0 18px;
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-hero);
+  font-feature-settings: var(--ff-heading);
+  letter-spacing: 0;
+  margin: 0 0 var(--sp-lg);
 }
+/* subtitle-md */
 .lead {
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.69;
-  color: var(--muted);
+  font-size: var(--fs-subtitle);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-subtitle);
+  color: var(--mq-slate);
   margin: 0;
 }
 
 .rows {
-  padding: 32px 32px 64px;
+  padding: var(--sp-xxl) var(--sp-xxl) var(--sp-section);
 }
 .rowDivider {
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--mq-hairline-soft);
 }
 
 .extraSection {
-  padding: 0 32px 96px;
+  padding: 0 var(--sp-xxl) var(--sp-section-lg);
 }
 .extraInner {
-  border-top: 1px solid var(--hair);
-  padding-top: 56px;
+  border-top: 1px solid var(--mq-hairline-soft);
+  padding-top: var(--sp-section-sm);
 }
 .extraHead {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: var(--sp-xxl);
 }
+/* heading-md — the 300-weight editorial subhead that gives the system
+   its three-tier rhythm against the 500-weight displays. */
 .extraH2 {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.6px;
-  margin: 0 0 10px;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-light);
+  line-height: var(--lh-h2);
+  font-feature-settings: var(--ff-heading);
+  letter-spacing: 0;
+  margin: 0 0 var(--sp-sm);
 }
 .extraP {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--muted);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-body);
+  color: var(--mq-slate);
   margin: 0;
 }
 .extraGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: var(--sp-xl);
 }
+/* why-buy-tile */
 .extraCard {
-  background: var(--s1);
-  border: 1px solid var(--hair);
-  border-radius: 12px;
-  padding: 28px 30px;
+  background: var(--mq-surface);
+  border: 1px solid var(--mq-hairline-soft);
+  border-radius: var(--r-xl);
+  padding: var(--sp-xxl) var(--sp-xl);
 }
+/* heading-sm */
 .extraName {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
-  margin-bottom: 8px;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-h3);
+  font-feature-settings: var(--ff-heading);
+  color: var(--mq-ink-deep);
+  margin-bottom: var(--sp-xs);
 }
 .extraDesc {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-sm);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-slate);
   margin: 0;
 }
 
 @media (max-width: 760px) {
   .hero {
-    padding: 56px 20px 8px;
+    padding: var(--sp-section-sm) var(--sp-lg) var(--sp-xs);
   }
   .rows {
-    padding: 24px 20px 48px;
+    padding: var(--sp-xl) var(--sp-lg) var(--sp-section-sm);
   }
   .extraSection {
-    padding: 0 20px 64px;
+    padding: 0 var(--sp-lg) var(--sp-section);
   }
   .extraGrid {
     grid-template-columns: 1fr;

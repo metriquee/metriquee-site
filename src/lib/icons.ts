@@ -24,14 +24,22 @@ export const ICON = {
 
 export type IconKey = keyof typeof ICON;
 
-/** Per-surface product accents (AC in the prototype). */
+/**
+ * Per-surface product accents. These resolve against the --ac-* tokens in
+ * styles/tokens.css, which draw entirely from the published Meta palette so
+ * the six surfaces read as one family rather than six competing hues — and
+ * so they re-tint correctly in dark mode.
+ *
+ * Consumed as CSS values only (inline `style`, or a custom property), never
+ * as an SVG presentation attribute: those are not var()-substituted.
+ */
 export const AC = {
-  overview: '#7b42bc',
-  requests: '#14c6cb',
-  endpoints: '#1868f2',
-  exceptions: '#f24c53',
-  runtime: '#00ca8e',
-  health: '#ffcf25',
+  overview: 'var(--ac-overview)',
+  requests: 'var(--ac-requests)',
+  endpoints: 'var(--ac-endpoints)',
+  exceptions: 'var(--ac-exceptions)',
+  runtime: 'var(--ac-runtime)',
+  health: 'var(--ac-health)',
 } as const;
 
 export type ScreenKey = keyof typeof AC;

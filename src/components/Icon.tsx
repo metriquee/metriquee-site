@@ -29,13 +29,14 @@ export function Icon({
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill={fill}
-      stroke={stroke}
       strokeWidth={strokeWidth}
       strokeLinecap={cap}
       strokeLinejoin={join}
       className={className}
-      style={style}
+      // fill/stroke are applied as CSS, not as SVG presentation attributes:
+      // presentation attributes are not subject to var() substitution, so
+      // `stroke="var(--mq-primary)"` would silently render as no stroke.
+      style={{ fill, stroke, ...style }}
     >
       <path d={d} />
     </svg>

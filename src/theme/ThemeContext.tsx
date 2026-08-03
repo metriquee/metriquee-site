@@ -7,7 +7,7 @@ interface ThemeCtx {
   toggleTheme: () => void;
 }
 
-const Ctx = createContext<ThemeCtx>({ theme: 'dark', toggleTheme: () => {} });
+const Ctx = createContext<ThemeCtx>({ theme: 'light', toggleTheme: () => {} });
 
 const STORAGE_KEY = 'mq-theme';
 
@@ -18,7 +18,8 @@ function readStored(): Theme {
   } catch {
     /* ignore */
   }
-  return 'dark';
+  // Meta's system is built on a stark white canvas, so light is the default.
+  return 'light';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -28,7 +29,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  // Reflect theme on <html> (dark = :root default) and persist it. Kept in an
+  // Reflect theme on <html> (light = :root default) and persist it. Kept in an
   // effect — not in the updater — so it stays pure under StrictMode double-invocation.
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);

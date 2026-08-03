@@ -9,9 +9,9 @@ interface Cell {
   kind: 'check' | 'dash' | 'text';
 }
 function toCell(v: CompareValue, accent: boolean): Cell {
-  if (v === true) return { txt: '✓', color: accent ? 'var(--brand)' : '#00ca8e', kind: 'check' };
-  if (v === false) return { txt: '—', color: '#3b3d45', kind: 'dash' };
-  return { txt: v, color: accent ? 'var(--brand)' : 'var(--muted)', kind: 'text' };
+  if (v === true) return { txt: '✓', color: accent ? 'var(--mq-primary)' : 'var(--mq-success)', kind: 'check' };
+  if (v === false) return { txt: '—', color: 'var(--mq-disabled-text)', kind: 'dash' };
+  return { txt: v, color: accent ? 'var(--mq-primary)' : 'var(--mq-slate)', kind: 'text' };
 }
 
 export default function Pricing() {
@@ -20,7 +20,6 @@ export default function Pricing() {
   return (
     <div>
       <section className={styles.hero}>
-        <div className={styles.heroGlow} />
         <div className={styles.heroInner}>
           <div className={ui.eyebrow} style={{ marginBottom: 16 }}>Pricing</div>
           <h1 className={styles.h1}>Priced per instance. Never per seat, never per event.</h1>
@@ -43,14 +42,10 @@ export default function Pricing() {
                 <span className={styles.unit}>{t.unit}</span>
               </div>
               <div className={styles.sub}>{t.sub}</div>
+              {/* Cobalt buy-CTA on the conversion tier; outlined ghost elsewhere. */}
               <button
                 onClick={() => navigate(t.to)}
-                className={styles.tierBtn}
-                style={
-                  t.primary
-                    ? { color: 'var(--canvas)', background: 'var(--ink)', border: 'none' }
-                    : { color: 'var(--ink)', background: 'var(--s2)', border: '1px solid var(--hair)' }
-                }
+                className={`${styles.tierBtn} ${t.primary ? '' : styles.tierBtnGhost}`}
               >
                 {t.cta}
               </button>
@@ -59,7 +54,7 @@ export default function Pricing() {
               <div className={styles.featureList}>
                 {t.features.map((f, i) => (
                   <div key={i} className={styles.feature}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={t.highlight ? 'var(--brand)' : '#7b42bc'} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={styles.featureCheck}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={styles.featureCheck} style={{ stroke: 'var(--mq-primary)' }}>
                       <path d="M20 6L9 17l-5-5" />
                     </svg>
                     <span className={styles.featureText}>{f}</span>
@@ -75,10 +70,10 @@ export default function Pricing() {
         <div className={`container ${styles.compareTable}`}>
           <div className={styles.compareScroll}>
             <div className={styles.compareHead}>
-              <span style={{ color: 'var(--muted)' }}>Compare</span>
-              <span style={{ textAlign: 'center', color: 'var(--ink)' }}>Community</span>
-              <span style={{ textAlign: 'center', color: 'var(--brand)' }}>Team</span>
-              <span style={{ textAlign: 'center', color: 'var(--ink)' }}>Enterprise</span>
+              <span style={{ color: 'var(--mq-steel)' }}>Compare</span>
+              <span style={{ textAlign: 'center', color: 'var(--mq-ink-deep)' }}>Community</span>
+              <span style={{ textAlign: 'center', color: 'var(--mq-primary)' }}>Team</span>
+              <span style={{ textAlign: 'center', color: 'var(--mq-ink-deep)' }}>Enterprise</span>
             </div>
             {COMPARE.map((row) => {
               const cells = [toCell(row.values[0], false), toCell(row.values[1], true), toCell(row.values[2], false)];

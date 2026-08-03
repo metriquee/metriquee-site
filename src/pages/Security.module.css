@@ -1,18 +1,10 @@
+/* Security — network topology diagram plus a 3-up reassurance grid. */
+
 .hero {
-  padding: 80px 32px 32px;
+  padding: var(--sp-section-lg) var(--sp-xxl) var(--sp-xxl);
   text-align: center;
   position: relative;
   overflow: hidden;
-}
-.heroGlow {
-  position: absolute;
-  top: -160px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 700px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(123, 66, 188, 0.18), transparent 62%);
-  pointer-events: none;
 }
 .heroInner {
   position: relative;
@@ -20,149 +12,162 @@
   margin: 0 auto;
 }
 .h1 {
-  font-size: clamp(36px, 4.4vw, 64px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin: 0 0 18px;
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-hero);
+  font-feature-settings: var(--ff-heading);
+  letter-spacing: 0;
+  margin: 0 0 var(--sp-lg);
 }
 .lead {
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.69;
-  color: var(--muted);
+  font-size: var(--fs-subtitle);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-subtitle);
+  color: var(--mq-slate);
   margin: 0;
 }
 
 /* ---- topology ---- */
 .topoSection {
-  padding: 48px 32px;
+  padding: var(--sp-section-sm) var(--sp-xxl);
 }
 .topoInner {
   max-width: 1040px;
   margin: 0 auto;
 }
+/* The trust boundary is drawn with the cobalt selection rule — the same
+   2px treatment used to mark a chosen option in the configurator. */
 .topoBox {
   position: relative;
-  border: 1px solid rgba(123, 66, 188, 0.4);
-  border-radius: 16px;
-  padding: 32px;
-  background: var(--s1);
+  border: 2px solid var(--mq-primary);
+  border-radius: var(--r-xxl);
+  padding: var(--sp-xxl);
+  background: var(--mq-surface);
 }
 .topoBoxLabel {
   position: absolute;
   top: -11px;
-  left: 24px;
-  background: var(--canvas);
-  padding: 0 12px;
-  font-size: 12px;
-  font-weight: 600;
+  left: var(--sp-xl);
+  background: var(--mq-canvas);
+  padding: 0 var(--sp-md);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-caption);
   letter-spacing: 0.6px;
-  color: var(--brand);
+  color: var(--mq-primary);
   text-transform: uppercase;
 }
 .topoNodes {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-xs);
   flex-wrap: wrap;
   justify-content: center;
 }
 .topoNodeWrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-xs);
 }
 .topoNode {
-  background: var(--canvas);
-  border: 1px solid var(--hair-s);
-  border-radius: 12px;
-  padding: 16px 18px;
+  background: var(--mq-surface-soft);
+  border: 1px solid var(--mq-hairline-soft);
+  border-radius: var(--r-xl);
+  padding: var(--sp-base) var(--sp-lg);
   min-width: 144px;
   text-align: center;
 }
 .topoNodeName {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-ink-deep);
 }
 .topoNodeSub {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--subtle);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-caption);
+  color: var(--mq-steel);
   margin-top: 3px;
 }
 .topoArrow {
-  font-size: 18px;
-  font-weight: 600;
-  color: #3b3d45;
+  font-size: var(--fs-subtitle);
+  font-weight: var(--fw-bold);
+  color: var(--mq-stone);
 }
 
 .heartbeat {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-top: 24px;
-  color: var(--subtle);
+  gap: var(--sp-base);
+  margin-top: var(--sp-xl);
+  color: var(--mq-steel);
 }
 .dashLine {
   flex: 1;
   height: 1px;
-  background: repeating-linear-gradient(90deg, #3b3d45 0 6px, transparent 6px 12px);
+  background: repeating-linear-gradient(90deg, var(--mq-hairline) 0 6px, transparent 6px 12px);
   max-width: 180px;
 }
 .heartbeatMid {
   text-align: center;
 }
 .heartbeatCaption {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--subtle);
-  margin-bottom: 8px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-caption);
+  color: var(--mq-stone);
+  margin-bottom: var(--sp-xs);
 }
 .heartbeatBadge {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  background: var(--s1);
-  border: 1px solid var(--hair);
-  border-radius: 12px;
-  padding: 12px 18px;
+  gap: var(--sp-sm);
+  background: var(--mq-surface);
+  border: 1px solid var(--mq-hairline);
+  border-radius: var(--r-full);
+  padding: var(--sp-md) var(--sp-lg);
 }
 .heartbeatText {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-ink);
 }
 
-/* ---- security cards ---- */
+/* ---- security cards — why-buy-tile ---- */
 .cardsSection {
-  padding: 24px 32px 96px;
+  padding: var(--sp-xl) var(--sp-xxl) var(--sp-section-lg);
 }
 .cardsGrid {
   max-width: 1200px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: var(--sp-xl);
 }
 .secCard {
-  background: var(--s1);
-  border: 1px solid var(--hair);
-  border-radius: 12px;
-  padding: 24px 26px;
+  background: var(--mq-surface);
+  border: 1px solid var(--mq-hairline-soft);
+  border-radius: var(--r-xl);
+  padding: var(--sp-xxl) var(--sp-xl);
 }
+/* heading-sm */
 .secName {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.2px;
-  margin-bottom: 8px;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-h3);
+  font-feature-settings: var(--ff-heading);
+  letter-spacing: 0;
+  color: var(--mq-ink-deep);
+  margin-bottom: var(--sp-xs);
 }
 .secDesc {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.71;
-  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-sm);
+  letter-spacing: var(--ls-sm);
+  color: var(--mq-slate);
   margin: 0;
 }
 
@@ -174,16 +179,19 @@
 
 @media (max-width: 760px) {
   .hero {
-    padding: 56px 20px 32px;
+    padding: var(--sp-section-sm) var(--sp-lg) var(--sp-xxl);
   }
   .topoSection {
-    padding: 40px 20px;
+    padding: var(--sp-xxxl) var(--sp-lg);
   }
   .cardsSection {
-    padding: 24px 20px 64px;
+    padding: var(--sp-xl) var(--sp-lg) var(--sp-section);
   }
   .cardsGrid {
     grid-template-columns: 1fr;
+  }
+  .secCard {
+    padding: var(--sp-lg);
   }
   .dashLine {
     display: none;

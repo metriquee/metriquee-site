@@ -1,60 +1,231 @@
 /* ============================================================
-   Metriquee design tokens — ported verbatim from the prototype
-   (project/Metriquee Site.dc.html :root / [data-theme="light"]).
-   Dark is the default; [data-theme="light"] overrides on the app root.
+   Metriquee design tokens — Meta design system.
+
+   Ported from DESIGN-meta.md. Light is the default (Meta's system is
+   built on a stark white canvas); [data-theme="dark"] overrides on the
+   document root.
+
+   Naming: Meta's own token names are the canonical API (--mq-*, --fs-*,
+   --r-*, --sp-*). A compatibility block at the bottom keeps the older
+   surface names (--canvas, --s1, --ink, --hair …) alive and pointed at
+   Meta values so nothing renders unstyled.
    ============================================================ */
 
+:root,
+[data-theme='light'] {
+  /* ---- Brand & accent ---------------------------------------------
+     Cobalt is deliberately scarce: it marks commerce/conversion CTAs
+     only. Marketing primaries use the black ink pill instead. */
+  --mq-primary: #0064e0;
+  --mq-primary-deep: #0457cb;
+  --mq-primary-soft: #0091ff;
+  --mq-on-primary: #ffffff;
+  --mq-ink-button: #000000;
+  --mq-on-ink-button: #ffffff;
+  --mq-fb-blue: #1876f2;
+  --mq-meta-link: #385898;
+
+  /* ---- Semantic ---- */
+  --mq-success: #31a24c;
+  --mq-attention: #f2a918;
+  --mq-warning: #f7b928;
+  --mq-critical: #e41e3f;
+  --mq-critical-strong: #f0284a;
+
+  /* ---- Surface ---- */
+  --mq-canvas: #ffffff;
+  --mq-surface: #ffffff;
+  --mq-surface-soft: #f1f4f7;
+  --mq-surface-sunken: #e8edf2;
+
+  /* ---- Text ---- */
+  --mq-ink-deep: #0a1317;
+  --mq-ink: #1c1e21;
+  --mq-charcoal: #444950;
+  --mq-slate: #4b4c4f;
+  --mq-steel: #5d6c7b;
+  --mq-stone: #8595a4;
+  --mq-disabled-text: #bcc0c4;
+
+  /* ---- Lines ---- */
+  --mq-hairline: #ced0d4;
+  --mq-hairline-soft: #dee3e9;
+
+  /* ---- Translucent overlays (legibility lifts over photography) ---- */
+  --mq-overlay-light: rgba(255, 255, 255, 0.1);
+  --mq-overlay-ink: rgba(10, 19, 23, 0.12);
+
+  /* Per-surface product accents. Drawn entirely from the published Meta
+     palette so the six dashboard sections stay one visual family rather
+     than introducing new hues. */
+  --ac-overview: #0064e0;
+  --ac-requests: #0091ff;
+  --ac-endpoints: #1876f2;
+  --ac-exceptions: #e41e3f;
+  --ac-runtime: #31a24c;
+  --ac-health: #f7b928;
+}
+
+/* ---- Dark theme ---------------------------------------------------
+   Meta publishes no dark-mode token set (DESIGN-meta.md "Known Gaps"),
+   so this ramp is derived: ink-deep becomes the canvas, the text ramp
+   inverts, and the fill colours are lifted just enough to hold contrast
+   against a near-black ground. The black marketing pill inverts to a
+   white pill, which is the only way the "ink button" idea survives on a
+   dark canvas. */
+[data-theme='dark'] {
+  --mq-primary: #2b82f0;
+  --mq-primary-deep: #0064e0;
+  --mq-primary-soft: #6cb2ff;
+  --mq-on-primary: #ffffff;
+  --mq-ink-button: #ffffff;
+  --mq-on-ink-button: #0a1317;
+  --mq-fb-blue: #4a95f5;
+  --mq-meta-link: #8ab4f8;
+
+  --mq-success: #42c463;
+  --mq-attention: #f5b942;
+  --mq-warning: #ffcb4d;
+  --mq-critical: #ff5c78;
+  --mq-critical-strong: #ff7089;
+
+  --mq-canvas: #0a1317;
+  --mq-surface: #131c21;
+  --mq-surface-soft: #1b262c;
+  --mq-surface-sunken: #0f181d;
+
+  --mq-ink-deep: #f5f8fa;
+  --mq-ink: #e4e9ee;
+  --mq-charcoal: #c2cbd3;
+  --mq-slate: #aab5be;
+  --mq-steel: #8fa0ad;
+  --mq-stone: #6d7f8d;
+  --mq-disabled-text: #55646f;
+
+  --mq-hairline: rgba(222, 227, 233, 0.22);
+  --mq-hairline-soft: rgba(222, 227, 233, 0.12);
+
+  --mq-overlay-light: rgba(255, 255, 255, 0.08);
+  --mq-overlay-ink: rgba(255, 255, 255, 0.12);
+
+  --ac-overview: #4a9bff;
+  --ac-requests: #6cb2ff;
+  --ac-endpoints: #4a95f5;
+  --ac-exceptions: #ff5c78;
+  --ac-runtime: #42c463;
+  --ac-health: #ffcb4d;
+}
+
+/* ============================================================
+   Typography
+   ============================================================ */
 :root {
-  --canvas: #0a0d12;
-  --s1: #141922;
-  --s2: #1e2530;
-  --s2h: #28303c;
-  --ink: #e7eef6;
-  --inkh: #c7d0da;
-  --muted: #aab2bd;
-  --brand: #a066e0;
-  --subtle: #656a76;
-  --nav-bg: rgba(0, 0, 0, 0.82);
-  --hair: rgba(178, 182, 189, 0.1);
-  --hair-s: rgba(178, 182, 189, 0.14);
-  --hair-m: rgba(178, 182, 189, 0.28);
+  /* Optimistic VF is Meta-proprietary; Montserrat is the documented
+     fallback and is what actually ships (see fonts.css). Optimistic is
+     kept at the head of the stack so a licensed drop-in needs no code
+     change. */
+  --font-sans: 'Optimistic VF', 'Montserrat', Helvetica, Arial, 'Noto Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Fixed brand + per-surface accents (independent of theme). */
-  --brand-fixed: #7b42bc;
-  --ac-overview: #7b42bc;
-  --ac-requests: #14c6cb;
-  --ac-endpoints: #1868f2;
-  --ac-exceptions: #f24c53;
-  --ac-runtime: #00ca8e;
-  --ac-health: #ffcf25;
+  /* Meta switches ss01 + ss02 on together for every heading role — they
+     are treated as one paired alternates package, never one without the
+     other. Montserrat ships neither, so this is inert today and becomes
+     live the moment Optimistic VF is installed. */
+  --ff-heading: 'ss01', 'ss02';
 
-  /* Semantic */
-  --success: #00ca8e;
-  --warning: #ffcf25;
-  --error: #e62b1e;
-  --link: #2b89ff;
-  --link-hover: #5aa5ff;
-  --link-visited: #a737ff;
+  /* Size scale */
+  --fs-hero: 64px;
+  --fs-display: 48px;
+  --fs-h1: 36px;
+  --fs-h2: 28px;
+  --fs-h3: 24px;
+  --fs-subtitle: 18px;
+  --fs-body: 16px;
+  --fs-sm: 14px;
+  --fs-caption: 12px;
+
+  /* Weight axis — 300 editorial / 500 display / 700 emphasis */
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+
+  /* Line heights */
+  --lh-hero: 1.16;
+  --lh-display: 1.17;
+  --lh-h1: 1.28;
+  --lh-h2: 1.21;
+  --lh-h3: 1.25;
+  --lh-subtitle: 1.44;
+  --lh-body: 1.5;
+  --lh-sm: 1.43;
+  --lh-caption: 1.33;
+
+  /* Letter spacing — Optimistic VF was drawn for this snug setting */
+  --ls-body: -0.16px;
+  --ls-sm: -0.14px;
+
+  /* ============================================================
+     Shape
+     ============================================================ */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 16px;
+  --r-xxl: 24px;
+  --r-xxxl: 32px;
+  --r-feature: 40px;
+  --r-full: 100px;
+  --r-circle: 9999px;
+
+  /* ============================================================
+     Spacing — 4px base, 8px dominant step
+     ============================================================ */
+  --sp-xxs: 4px;
+  --sp-xs: 8px;
+  --sp-sm: 10px;
+  --sp-md: 12px;
+  --sp-base: 16px;
+  --sp-lg: 20px;
+  --sp-xl: 24px;
+  --sp-xxl: 32px;
+  --sp-xxxl: 40px;
+  --sp-section-sm: 48px;
+  --sp-section: 64px;
+  --sp-section-lg: 80px;
+  --sp-hero: 120px;
+
+  /* ============================================================
+     Elevation — the system runs flat; elevation is a commerce signal,
+     never a marketing flourish.
+     ============================================================ */
+  --elev-1: rgba(0, 0, 0, 0.2) 1px 1px 0px 0px;
+  --elev-2: rgba(20, 22, 26, 0.3) 0px 1px 4px 0px;
 
   --max-w: 1280px;
 }
 
-[data-theme='light'] {
-  --canvas: #eef1f6;
-  --s1: #ffffff;
-  --s2: #e7ebf1;
-  --s2h: #dce1e9;
-  --ink: #1b2430;
-  --inkh: #333b46;
-  --muted: #525a66;
-  --brand: #7b42bc;
-  --subtle: #8a919c;
-  --nav-bg: rgba(238, 241, 246, 0.85);
-  --hair: rgba(11, 15, 20, 0.12);
-  --hair-s: rgba(11, 15, 20, 0.16);
-  --hair-m: rgba(11, 15, 20, 0.24);
+/* Hero type steps down per the documented breakpoints:
+   64px -> heading-lg (36px) at <768 -> heading-sm (24px) at <480. */
+@media (max-width: 767px) {
+  :root {
+    --fs-hero: 36px;
+    --fs-display: 32px;
+    --fs-h1: 28px;
+    --fs-h2: 24px;
+  }
+}
+@media (max-width: 479px) {
+  :root {
+    --fs-hero: 24px;
+    --fs-display: 24px;
+  }
 }
 
+/* ============================================================
+   Base
+   ============================================================ */
 * {
   box-sizing: border-box;
 }
@@ -66,27 +237,40 @@ body {
 }
 
 body {
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: 'Inter', system-ui, sans-serif;
-  font-weight: 500;
+  background: var(--mq-canvas);
+  color: var(--mq-ink-deep);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-body);
   -webkit-font-smoothing: antialiased;
-  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-feature-settings: var(--ff-heading);
+  letter-spacing: 0;
 }
 
 a {
-  color: var(--link);
+  color: var(--mq-primary);
   text-decoration: none;
+  font-weight: var(--fw-bold);
 }
 a:hover {
-  color: var(--link-hover);
+  color: var(--mq-primary-deep);
 }
 a:visited {
-  color: var(--link-visited);
+  color: var(--mq-meta-link);
 }
 
 ::selection {
-  background: rgba(43, 137, 255, 0.35);
+  background: rgba(0, 100, 224, 0.22);
 }
 
 @keyframes mq-scroll {
@@ -102,4 +286,40 @@ a:visited {
 .container {
   max-width: var(--max-w);
   margin: 0 auto;
+}
+
+/* ============================================================
+   Compatibility aliases.
+
+   These are the pre-Meta token names. Every one is now a view onto a
+   Meta token, so a stylesheet that still reads --ink or --hair renders
+   correctly instead of falling back to an initial value. Prefer the
+   --mq-* names in new code.
+   ============================================================ */
+:root {
+  --canvas: var(--mq-canvas);
+  --s1: var(--mq-surface);
+  --s2: var(--mq-surface-soft);
+  --s2h: var(--mq-surface-sunken);
+  --ink: var(--mq-ink-deep);
+  --inkh: var(--mq-charcoal);
+  --muted: var(--mq-slate);
+  --brand: var(--mq-primary);
+  --brand-fixed: var(--mq-primary);
+  --subtle: var(--mq-steel);
+  --hair: var(--mq-hairline-soft);
+  --hair-s: var(--mq-hairline);
+  --hair-m: var(--mq-hairline);
+  --nav-bg: rgba(255, 255, 255, 0.85);
+
+  --success: var(--mq-success);
+  --warning: var(--mq-warning);
+  --error: var(--mq-critical);
+  --link: var(--mq-primary);
+  --link-hover: var(--mq-primary-deep);
+  --link-visited: var(--mq-meta-link);
+}
+
+[data-theme='dark'] {
+  --nav-bg: rgba(10, 19, 23, 0.85);
 }

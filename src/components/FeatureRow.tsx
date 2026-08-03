@@ -14,7 +14,7 @@ export default function FeatureRow({ row }: { row: FeatureRowMeta }) {
         <div className={styles.bullets}>
           {row.bullets.map((b, i) => (
             <div key={i} className={styles.bullet}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={row.accent} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={styles.check}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={styles.check} style={{ stroke: row.accent }}>
                 <path d="M20 6L9 17l-5-5" />
               </svg>
               <span className={styles.bulletText}>{b}</span>

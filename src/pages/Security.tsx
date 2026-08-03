@@ -7,7 +7,6 @@ export default function Security() {
   return (
     <div>
       <section className={styles.hero}>
-        <div className={styles.heroGlow} />
         <div className={styles.heroInner}>
           <div className={ui.eyebrow} style={{ marginBottom: 16 }}>Security &amp; data residency</div>
           <h1 className={styles.h1}>The only telemetry that leaves your network is a license heartbeat.</h1>
@@ -26,7 +25,7 @@ export default function Security() {
               {TOPOLOGY.map((node, i) => (
                 <div key={i} className={styles.topoNodeWrap}>
                   <div className={styles.topoNode}>
-                    <Icon d={node.icon} size={20} stroke="#7b42bc" strokeWidth={1.7} cap="round" join="round" style={{ marginBottom: 8 }} />
+                    <Icon d={node.icon} size={20} stroke="var(--mq-primary)" strokeWidth={1.7} cap="round" join="round" style={{ marginBottom: 8 }} />
                     <div className={styles.topoNodeName}>{node.name}</div>
                     <div className={styles.topoNodeSub}>{node.sub}</div>
                   </div>
@@ -40,7 +39,7 @@ export default function Security() {
             <div className={styles.heartbeatMid}>
               <div className={styles.heartbeatCaption}>license heartbeat only · no telemetry</div>
               <div className={styles.heartbeatBadge}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--subtle)" strokeWidth="1.7">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="1.7" style={{ stroke: 'var(--mq-steel)' }}>
                   <path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z" />
                 </svg>
                 <span className={styles.heartbeatText}>Metriquee licensing</span>

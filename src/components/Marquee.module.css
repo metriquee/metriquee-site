@@ -1,22 +1,25 @@
+/* Logo marquee band — hairline-soft rules top and bottom. */
+
 .band {
-  padding: 28px 32px;
-  border-top: 1px solid var(--hair);
-  border-bottom: 1px solid var(--hair);
+  padding: var(--sp-xl) var(--sp-xxl);
+  border-top: 1px solid var(--mq-hairline-soft);
+  border-bottom: 1px solid var(--mq-hairline-soft);
 }
 
 .inner {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: var(--sp-xl);
 }
 
 .label {
   flex: none;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-caption);
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: var(--subtle);
+  color: var(--mq-stone);
 }
 
 .track {
@@ -30,7 +33,7 @@
 .scroll {
   display: flex;
   align-items: center;
-  gap: 48px;
+  gap: var(--sp-section-sm);
   width: max-content;
   animation: mq-scroll 32s linear infinite;
 }
@@ -38,20 +41,25 @@
 .logo {
   display: flex;
   align-items: center;
-  gap: 8px;
-  opacity: 0.55;
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 16px;
-  letter-spacing: -0.01em;
+  gap: var(--sp-xs);
+  color: var(--mq-steel);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-body);
+  letter-spacing: var(--ls-body);
   white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll {
+    animation: none;
+  }
 }
 
 @media (max-width: 640px) {
   .inner {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
+    gap: var(--sp-base);
   }
   .track {
     width: 100%;

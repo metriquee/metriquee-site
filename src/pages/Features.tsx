@@ -8,7 +8,6 @@ export default function Features() {
   return (
     <div>
       <section className={styles.hero}>
-        <div className={styles.heroGlow} />
         <div className={styles.heroInner}>
           <div className={ui.eyebrow} style={{ marginBottom: 16 }}>Features</div>
           <h1 className={styles.h1}>Six surfaces built for the questions engineers actually ask.</h1>
