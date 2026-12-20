@@ -1,6 +1,0 @@
-.shell {
-  min-height: 100vh;
-  background: var(--mq-canvas);
-  color: var(--mq-ink-deep);
-  transition: background 0.2s ease;
-}
