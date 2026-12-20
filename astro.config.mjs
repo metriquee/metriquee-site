@@ -25,6 +25,12 @@ export default defineConfig({
       lastUpdated: true,
       head: [
         { tag: 'meta', attrs: { name: 'theme-color', content: '#0064e0' } },
+        ...(site
+          ? [
+              { tag: /** @type {const} */ ('meta'), attrs: { property: 'og:image', content: new URL('/og.png', site).href } },
+              { tag: /** @type {const} */ ('meta'), attrs: { name: 'twitter:image', content: new URL('/og.png', site).href } },
+            ]
+          : []),
       ],
       sidebar: [
         {

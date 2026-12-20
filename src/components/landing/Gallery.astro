@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import { gallery } from '../../data/landing';
+---
+
+<div class="gallery" data-tabs>
+  <div class="gallery__tabs" role="tablist" aria-label="Dashboard pages">
+    {
+      gallery.map((g, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tour-tab-${g.id}`}
+          aria-controls={`tour-panel-${g.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {g.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    gallery.map((g, i) => (
+      <figure
+        class="gallery__panel"
+        role="tabpanel"
+        id={`tour-panel-${g.id}`}
+        aria-labelledby={`tour-tab-${g.id}`}
+        hidden={i !== 0}
+      >
+        <div class="frame">
+          <div class="frame__bar" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <Image
+            src={g.image}
+            alt={g.alt}
+            widths={[720, 1200, 1800]}
+            sizes="(min-width: 1200px) 1100px, 94vw"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption>
+          <strong>{g.title}.</strong> {g.text}
+        </figcaption>
+      </figure>
+    ))
+  }
+</div>

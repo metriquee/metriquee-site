@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+import { INSTALL_PS1, INSTALL_SH } from '../../data/links';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const tabs = [
+  { key: 'sh', label: 'Linux / macOS', command: INSTALL_SH, prompt: '$' },
+  { key: 'ps', label: 'Windows', command: INSTALL_PS1, prompt: 'PS>' },
+];
+---
+
+<div class="install" data-tabs>
+  <div class="install__tabs" role="tablist" aria-label="Operating system">
+    {
+      tabs.map((t, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-tab-${t.key}`}
+          aria-controls={`${id}-panel-${t.key}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {t.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    tabs.map((t, i) => (
+      <div
+        class="install__panel"
+        role="tabpanel"
+        id={`${id}-panel-${t.key}`}
+        aria-labelledby={`${id}-tab-${t.key}`}
+        hidden={i !== 0}
+      >
+        <code class="install__cmd">
+          <span class="install__prompt" aria-hidden="true">{t.prompt}</span>
+          <span data-copy-source>{t.command}</span>
+        </code>
+        <button class="install__copy" type="button" data-copy aria-label={`Copy the ${t.label} install command`}>
+          <Icon name="copy" size={18} class="install__icon-copy" />
+          <Icon name="check" size={18} class="install__icon-done" />
+        </button>
+      </div>
+    ))
+  }
+</div>
