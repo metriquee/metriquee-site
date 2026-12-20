@@ -1,0 +1,90 @@
+---
+title: Quick start
+description: Install Metriquee with Docker, register an app and see its first requests in about five minutes.
+---
+
+import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+Metriquee runs from prebuilt images (`linux/amd64` and `linux/arm64`). Nothing is compiled on your
+machine: **Docker with Compose is the only requirement**.
+
+<Steps>
+
+1. **Install the stack.** The installer checks for Docker, downloads the compose files of the newest
+   release, asks a few questions (production or development, credentials, ports), writes a `.env`
+   with generated passwords, pulls the images and starts everything.
+
+   <Tabs syncKey="os">
+     <TabItem label="Linux / macOS">
+     ```bash
+     curl -fsSL https://github.com/metriquee/metriquee-self-hosted/releases/latest/download/install.sh | bash
+     ```
+     </TabItem>
+     <TabItem label="Windows">
+     ```powershell
+     irm https://github.com/metriquee/metriquee-self-hosted/releases/latest/download/install.ps1 | iex
+     ```
+     </TabItem>
+   </Tabs>
+
+   Prefer to do it by hand? See [Install](/docs/self-hosting/install/#manual-install).
+
+2. **Create your account.** Open the dashboard at **http://localhost:8380**, or
+   `http://<this machine's IP>:8380` from another device, and create an account with your email and a
+   password. The first account becomes the **superadmin** and registration then closes, so do this
+   right away.
+
+3. **Register your app.** Click **Register app** and copy the **connection string** it shows. It looks
+   like `http://<ingest key>@<host>:8380/ingest` and is shown once.
+
+   The connection string points at whichever address you opened the dashboard on. Register from
+   `http://192.168.1.50:8380` and apps on other machines get `http://192.168.1.50:8380/ingest`.
+
+4. **Add the SDK to your app.**
+
+   ```bash
+   dotnet add package Metriquee.NetCore
+   ```
+
+   ```csharp title="Program.cs" {1,5-8,12}
+   using Metriquee.NetCore.Extensions;
+
+   var builder = WebApplication.CreateBuilder(args);
+
+   builder.Services.AddMetriquee(opts =>
+   {
+       opts.Sender.ConnectionString = builder.Configuration["Metriquee:Sender:ConnectionString"] ?? "";
+   });
+
+   var app = builder.Build();
+
+   app.UseMetriquee(); // early: before auth, routing and your endpoints
+
+   app.MapGet("/", () => "Hello");
+   app.Run();
+   ```
+
+   Put the connection string in an environment variable or user secrets, not in source control:
+
+   ```bash
+   export Metriquee__Sender__ConnectionString="http://<ingest key>@192.168.1.50:8380/ingest"
+   ```
+
+5. **Run your app and send a few requests.** The app's **Overview** page fills within a few seconds.
+
+</Steps>
+
+<Aside type="caution" title="Plain HTTP">
+Port 8380 speaks plain HTTP: session cookies and ingest keys cross the network in clear text. That is
+fine on your laptop or a trusted LAN. For anything else, put [HTTPS in front](/docs/self-hosting/https/)
+before you share the address.
+</Aside>
+
+## Next steps
+
+- Running it for real: [server requirements](/docs/self-hosting/requirements/),
+  [HTTPS](/docs/self-hosting/https/), [backups](/docs/self-hosting/backup/) and the
+  [security checklist](/docs/self-hosting/security-checklist/).
+- More from the SDK: [logs and their levels](/docs/sdk/logs/), [tracing](/docs/sdk/tracing/),
+  [health checks](/docs/sdk/health-checks/), [users and tags](/docs/sdk/capture/).
+- Nothing shows up? See [SDK troubleshooting](/docs/sdk/troubleshooting/).

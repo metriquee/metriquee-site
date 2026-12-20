@@ -1,0 +1,159 @@
+---
+title: Install
+description: Install Metriquee with the guided installer or by hand, choose production or development, and what to do after the first start.
+---
+
+import { Tabs, TabItem, Steps, Aside } from '@astrojs/starlight/components';
+
+Metriquee installs from **prebuilt multi-arch images on GHCR**. A host needs Docker with Compose and
+nothing else: no .NET SDK, no Node, no source checkout, no `git`.
+
+## Guided installer
+
+The installer checks for Docker, downloads the compose files of its release, asks a few questions
+(production or development, credentials, ports), writes a `.env`, pulls the images and starts the
+stack.
+
+<Tabs syncKey="os">
+  <TabItem label="Linux / macOS">
+  ```bash
+  curl -fsSL https://github.com/metriquee/metriquee-self-hosted/releases/latest/download/install.sh | bash
+  ```
+  </TabItem>
+  <TabItem label="Windows">
+  ```powershell
+  irm https://github.com/metriquee/metriquee-self-hosted/releases/latest/download/install.ps1 | iex
+  ```
+  </TabItem>
+</Tabs>
+
+**A given release:** replace `latest/download` with `download/v1.2.3`. The installers attached to a
+release install that release's images, never the floating `latest` tag. To check a download, fetch
+`SHA256SUMS` from the same release and run `sha256sum -c SHA256SUMS --ignore-missing`.
+
+Both scripts read these environment variables:
+
+| Variable | Effect |
+|---|---|
+| `METRIQUEE_VERSION` | Install another release than the script's own, e.g. `1.2.3`. |
+| `METRIQUEE_DIR` | Install directory. Default `./metriquee`. |
+| `METRIQUEE_PROFILE` | `small`, `medium` or `large`: the [memory profile](/docs/self-hosting/requirements/#memory-profiles), instead of the installer's guess. |
+| `METRIQUEE_BUILD=1` | Build from source instead of pulling. Needs a full checkout; run from `infrastructure/`. |
+
+Running the installer again in an existing install offers to keep the current `.env`. If you keep it,
+the version it pins wins, and the installer says so. If the GitHub API cannot be reached the installer
+falls back to the `latest` tag and warns; pass `METRIQUEE_VERSION` to avoid that.
+
+## Manual install
+
+The compose file and a `.env` are the whole deployment; no clone is needed.
+
+```bash
+mkdir metriquee && cd metriquee
+curl -fsSLO https://raw.githubusercontent.com/metriquee/metriquee-self-hosted/main/infrastructure/docker-compose.yml
+curl -fsSL -o .env https://raw.githubusercontent.com/metriquee/metriquee-self-hosted/main/infrastructure/.env.example
+```
+
+Edit `.env`: set `METRIQUEE_VERSION` to the release you want and fill in every `*_PASSWORD` and
+`SECRETS_ENCRYPTION_KEY`. They are empty on purpose. **There are no default passwords**, and
+`docker compose` refuses to start while one is missing.
+
+```bash
+openssl rand -hex 16   # a good password (keep passwords to letters and digits)
+openssl rand -hex 32   # SECRETS_ENCRYPTION_KEY
+docker compose up -d
+```
+
+See [Configuration](/docs/self-hosting/configuration/) for every setting.
+
+### Air-gapped servers
+
+Each GitHub release also attaches `metriquee-<version>.tar.gz` with the compose files, `.env.example`
+and both installers, pinned to that version. Carry it over together with a `docker save` of the four
+images.
+
+## Production and development
+
+The stack is split into compose files so a production server runs only the core platform:
+
+| File | Contents |
+|---|---|
+| `docker-compose.yml` | **Production**: Elasticsearch, RabbitMQ, MongoDB, the ingest, worker and Query API services, the dashboard. |
+| `docker-compose.dev.yml` | **Development and admin tools**: direct API ports (5000/5001), storage ports, Kibana, mongo-express, Nginx Proxy Manager. |
+| `docker-compose.build.yml` | **Build from source**: replaces the four published images with local builds. |
+
+```bash
+# Production
+docker compose up -d
+
+# Development (core + admin tools)
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+```
+
+<Aside type="danger">
+Never run the development overlay on a production server: it publishes the storage ports.
+</Aside>
+
+## After the first start
+
+<Steps>
+
+1. Open the dashboard at `http://<server>:8380` (or your HTTPS address once the
+   [proxy](/docs/self-hosting/https/) is in place) and **create the first account**. It becomes the
+   superadmin and registration then closes. Do it right after the install, before anyone else can
+   reach the page.
+2. Under **Settings → Storage**, set the default retention for new apps, or choose *Unlimited*.
+3. **Register app** for each service and give each one its connection string
+   (`https://<key>@<host>/ingest`). The key is shown once.
+4. Set up [backups](/docs/self-hosting/backup/), an [alert channel](/docs/dashboard/alerts/) and the
+   *Metriquee down or host disk full* rule ([Monitoring](/docs/self-hosting/monitoring/#alerts-about-metriquee-itself)).
+5. Go through the [security checklist](/docs/self-hosting/security-checklist/).
+
+</Steps>
+
+## Images and versions
+
+Every release builds four images for `linux/amd64` and `linux/arm64`, so the same compose file works
+on an x86 server, a Graviton or Ampere instance and an Apple Silicon laptop:
+
+| Service | Image |
+|---|---|
+| Ingest API | `ghcr.io/metriquee/ingest-api` |
+| Worker | `ghcr.io/metriquee/worker-service` |
+| Query API | `ghcr.io/metriquee/query-api` |
+| Dashboard | `ghcr.io/metriquee/dashboard` |
+
+Tags are `1.2.3` (exact), `1.2` and `1` (floating), `latest` and `sha-<commit>`. Pre-releases
+(`1.2.3-rc.1`) get only the exact and the sha tag; they never move `latest` or the floating tags.
+`METRIQUEE_VERSION` in `.env` selects the tag, `METRIQUEE_IMAGE_NAMESPACE` the registry (an internal
+mirror, or your fork's packages). The images are public: no `docker login` is needed.
+
+Nothing host-specific is baked into an image. The dashboard calls its own origin and its nginx finds the
+Query API at start, so one image works on `localhost`, a LAN address or behind your own TLS.
+
+**Which version am I running?** The dashboard shows it in the sidebar footer and on
+**Settings → Build**; the Query API answers `GET /api/version`. The version is stamped into the image,
+so it stays right even if `.env` says otherwise. A build from source says "Unreleased build".
+
+### Verify an image
+
+Each published image carries a signed build provenance attestation from GitHub:
+
+```bash
+gh attestation verify oci://ghcr.io/metriquee/query-api:1.2.3 --owner metriquee
+```
+
+## Build from source
+
+Only needed to change Metriquee itself. Clone the
+[platform repository](https://github.com/metriquee/metriquee-self-hosted) and add the build overlay,
+which builds local images tagged `metriquee-local/*:dev`, so a local build never overwrites a pulled
+release:
+
+```bash
+cd infrastructure
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+```
+
+The `dashboard` service builds from the sibling `../front`, so the full checkout must be present. To
+rebuild one service, name it: `… up -d --build dashboard`.

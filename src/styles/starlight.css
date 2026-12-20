@@ -89,18 +89,44 @@ h1#_top {
 }
 
 /* Screenshots in the docs: card-like frame */
-.sl-markdown-content img.shot,
-.sl-markdown-content figure.shot img {
+.sl-markdown-content p > img,
+.sl-markdown-content > img {
   border: 1px solid var(--border);
   border-radius: var(--r-xl);
-}
-.sl-markdown-content figure.shot figcaption {
-  color: var(--text-3);
-  font-size: var(--fs-caption);
-  margin-top: var(--sp-xs);
 }
 
 /* Tables: hairlines and a soft header like the dashboard's tables */
 .sl-markdown-content table th {
   background: var(--surface-2);
+}
+
+/* Site title: the wordmark in the text colour, bold like the dashboard's sidebar */
+.site-title {
+  color: var(--sl-color-white);
+  font-weight: var(--fw-bold);
+  font-size: 1.25rem;
+  gap: 0.6rem;
+}
+
+/* Sidebar: the current page as an ink pill, like the dashboard's sidebar */
+.sidebar-content a {
+  border-radius: var(--r-full);
+  padding-inline: 0.75rem;
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background: var(--mq-ink-button);
+  color: var(--mq-on-ink-button);
+  font-weight: var(--fw-bold);
+}
+
+/* Buttons and link cards: pill buttons, 16 px cards */
+.sl-link-button {
+  border-radius: var(--r-full);
+  font-weight: var(--fw-bold);
+}
+.sl-link-card,
+.card {
+  border-radius: var(--r-xl);
 }

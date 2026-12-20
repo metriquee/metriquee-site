@@ -1,0 +1,107 @@
+---
+title: HTTPS and a reverse proxy
+description: Put Caddy, nginx or Traefik in front of Metriquee for HTTPS, and tell it which proxies to trust.
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+A Metriquee install publishes **one port, `METRIQUEE_PORT` (default `8380`)**, and the dashboard
+container's nginx routes it:
+
+| Path | Goes to |
+|---|---|
+| `/` | the dashboard |
+| `/api/` | the Query API |
+| `/ingest/` | the ingest API (with the `/ingest` prefix removed) |
+
+That port speaks **plain HTTP**. Session cookies and ingest keys cross the network in clear text, so
+anything beyond a trusted LAN needs TLS in front. Point your reverse proxy at `METRIQUEE_PORT` and pass
+on the original host and scheme. When a request arrived over HTTPS, Metriquee marks its session cookie
+`Secure` and turns on HSTS.
+
+Connection strings handed to apps look like `https://<key>@<host>/ingest`. They are built from the
+address the dashboard was opened on, so open it through the proxy before you register apps.
+
+## Trusted proxies
+
+Metriquee believes `X-Forwarded-For`, `-Proto` and `-Host` only from the Docker network its services
+share. That network includes its gateway, which is where connections from the host itself arrive. So a
+proxy running as a container on that network, or directly on the same host, needs nothing else.
+
+A proxy on **another machine** must be listed in `.env`:
+
+```bash title=".env"
+TRUSTED_PROXIES=10.0.0.5            # IPs or CIDRs, comma-separated
+```
+
+Bind the published port to loopback (or firewall it) so clients cannot go around the proxy:
+
+```bash title=".env"
+METRIQUEE_PORT=127.0.0.1:8380
+```
+
+## Examples
+
+<Tabs>
+  <TabItem label="Caddy">
+  Caddy fetches and renews the certificate itself, and sends the forwarded headers by default.
+
+  ```txt title="Caddyfile"
+  metriquee.example.com {
+      reverse_proxy 127.0.0.1:8380
+  }
+  ```
+  </TabItem>
+  <TabItem label="nginx">
+  ```nginx
+  server {
+      listen 443 ssl;
+      http2 on;
+      server_name metriquee.example.com;
+
+      ssl_certificate     /etc/letsencrypt/live/metriquee.example.com/fullchain.pem;
+      ssl_certificate_key /etc/letsencrypt/live/metriquee.example.com/privkey.pem;
+
+      client_max_body_size 10m;   # one ingest batch
+
+      location / {
+          proxy_pass http://127.0.0.1:8380;
+          proxy_set_header Host              $host;
+          proxy_set_header X-Forwarded-Host  $host;
+          proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+      }
+  }
+
+  server {
+      listen 80;
+      server_name metriquee.example.com;
+      return 301 https://$host$request_uri;
+  }
+  ```
+  </TabItem>
+  <TabItem label="Traefik">
+  With Traefik running as a container attached to Metriquee's network
+  (`metriquee-platform_metriquee-net`), label the dashboard service in a
+  `docker-compose.override.yml` next to `docker-compose.yml`:
+
+  ```yaml title="docker-compose.override.yml"
+  services:
+    dashboard:
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.metriquee.rule=Host(`metriquee.example.com`)
+        - traefik.http.routers.metriquee.entrypoints=websecure
+        - traefik.http.routers.metriquee.tls.certresolver=letsencrypt
+        - traefik.http.services.metriquee.loadbalancer.server.port=8080
+  ```
+
+  Traefik sets the forwarded headers itself, and because it shares the Docker network no
+  `TRUSTED_PROXIES` entry is needed.
+  </TabItem>
+</Tabs>
+
+<Aside title="Sign-in does not stick?">
+The proxy must pass `Host` and `X-Forwarded-Proto`. Over HTTPS the session cookie is `Secure`, so a
+proxy that talks HTTPS to the browser but says `http` (or nothing) to Metriquee breaks sign-in.
+</Aside>

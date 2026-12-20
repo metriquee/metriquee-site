@@ -1,6 +1,49 @@
 ---
 title: Introduction
-description: What Metriquee is and how these docs are organised.
+description: What Metriquee is, what it does today, and how these docs are organised.
 ---
 
-Metriquee is self-hosted application telemetry. The documentation is being written.
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+**Metriquee** is self-hosted application telemetry. Your apps send their HTTP requests, exceptions,
+logs, traces, runtime metrics and health to a stack that runs on your own server, and your team reads
+it back in a fast dashboard. No SaaS, no per-seat pricing, no data leaving your network.
+
+![The Metriquee dashboard: an app's overview page](../../../assets/screenshots/overview.png)
+
+## What it does today
+
+| Area | What you get |
+|---|---|
+| **Requests** | Path, method, status and latency of every request, per-endpoint p50/p95/p99, request and response bodies with field masking, overview KPIs. |
+| **Errors** | Exceptions grouped by type and your app's own stack frames, with an issue workflow (assign, resolve, ignore, comment) and regression detection. |
+| **Logs** | Your app's `ILogger` entries with level, category and properties. Log levels per category are changed from the dashboard and reach the app within a minute, without a restart. |
+| **Tracing** | OpenTelemetry spans over OTLP, shown as a waterfall next to the requests and exceptions of the same W3C trace id. |
+| **Metrics** | CPU, working set, managed heap, GC collections, thread pool and requests per second. |
+| **Health** | Your own health checks, rolled up into one status per app. |
+| **Uptime and SLOs** | URL checks from the server (status, keyword, latency, TLS expiry) and SLOs over your app's own requests, with an error budget and a fast-burn alert. |
+| **Search** | Elasticsearch full-text search with highlights. |
+| **Alerting** | Telegram and webhook channels, threshold and event rules, cooldown, recovery messages and history. |
+| **Tagging** | `environment`, `release` and `host` on everything, plus your own user and tags per request. |
+| **Operations** | Viewer, admin and superadmin roles, OpenID Connect single sign-on, API tokens, an audit log, and a System status page that watches Metriquee itself. |
+
+## The three pieces
+
+1. **The SDK** your apps embed: [`Metriquee.NetCore`](/docs/sdk/dotnet/) for ASP.NET Core. It batches
+   telemetry and sends it to your stack. Apps in other languages can send traces with any official
+   [OpenTelemetry SDK](/docs/sdk/opentelemetry/).
+2. **The platform**: an ingest API, a worker, a Query API and their stores (MongoDB, Elasticsearch,
+   RabbitMQ), all in one `docker compose` stack.
+3. **The dashboard**: the web app your team signs into.
+
+Metriquee is free and open source. The platform is AGPL-3.0 and the SDK is Apache-2.0; see
+[License](/docs/project/license/).
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard title="Quick start" description="From nothing to your first requests in the dashboard, in about five minutes." href="/docs/quick-start/" />
+  <LinkCard title="Run it in production" description="Server size, HTTPS, firewall, backups and upgrades." href="/docs/self-hosting/requirements/" />
+  <LinkCard title=".NET SDK" description="Install the package, then logs, tracing, health checks and every setting." href="/docs/sdk/dotnet/" />
+  <LinkCard title="Using the dashboard" description="What each page shows and how to work with it." href="/docs/dashboard/overview/" />
+</CardGrid>

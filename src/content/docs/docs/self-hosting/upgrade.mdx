@@ -1,0 +1,48 @@
+---
+title: Upgrade and roll back
+description: Move a Metriquee install to a new release, and back again.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Read the [release notes](https://github.com/metriquee/metriquee-self-hosted/releases) first: they say
+when a release cannot be upgraded to in place.
+
+<Steps>
+
+1. **Take a backup**: `./backup.sh` (Windows: `.\backup.ps1`). See [Backup and restore](/docs/self-hosting/backup/).
+
+2. **Set the new version and pull it.** Edit `METRIQUEE_VERSION` in `.env` (e.g. `1.3.0`), then:
+
+   ```bash
+   docker compose pull && docker compose up -d
+   ```
+
+   Compose files can change between releases, so download the release's `docker-compose.yml` too.
+
+   Or run the installer of that release again. It keeps your `.env` if you say so, pins the release's
+   own image tags and brings its compose files:
+
+   ```bash
+   curl -fsSL https://github.com/metriquee/metriquee-self-hosted/releases/download/v1.3.0/install.sh | bash
+   ```
+
+3. **Check System status**: every service operational and showing the new version.
+
+</Steps>
+
+## Roll back
+
+The same steps with the older version. Data lives in the named volumes (`mongo_data`,
+`elasticsearch_data`, `rabbitmq_data`) and is untouched either way.
+
+<Aside type="caution">
+Going back across a release that changed a MongoDB or Elasticsearch schema is not automatically safe.
+Check the release notes, and restore the backup from step 1 if in doubt.
+</Aside>
+
+<Aside type="note" title="Coming from 0.1.x">
+The rewrite released after `0.1.x` stores data differently: **upgrading from `0.1.x` is not supported**.
+Back up anything you need, remove the old stack with `docker compose down -v`, and install the new
+release clean.
+</Aside>

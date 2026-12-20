@@ -1,0 +1,72 @@
+---
+title: How it works
+description: The parts of a Metriquee stack, how telemetry flows through them, and how they are secured.
+---
+
+Telemetry flows one way: apps, then ingestion, then storage, then the dashboard. The front door is thin
+and fast, and the heavy work happens in the background.
+
+```
+                    ┌──────────────── one port, 8380 (nginx in the dashboard container) ────────────────┐
+ your apps ─────────┼─► /ingest ─► Ingest API ─► RabbitMQ ─► Worker ─┬─► MongoDB                       │
+ (SDK, OTLP spans)  │                                                └─► Elasticsearch                 │
+                    │                                                        ▲                         │
+ your team ─────────┼─► /       dashboard (static web app)                   │                         │
+ (browser)          │   /api ─► Query API ───────────────────────────────────┘ reads MongoDB too       │
+                    └───────────────────────────────────────────────────────────────────────────────────┘
+```
+
+## The services
+
+| Service | What it does |
+|---|---|
+| **Ingest API** | Checks the app's `X-Api-Key`, accepts telemetry batches and OTLP spans, puts them on a RabbitMQ queue and answers `202` straight away. It also tells each app which log levels to send. |
+| **Worker** | Takes batches off the queue, stores them in MongoDB (request and response bodies included) and indexes them in Elasticsearch. It also evaluates alert rules and delivers alerts, runs uptime checks, applies retention and watches Metriquee itself. |
+| **Query API** | Serves the dashboard. It reads telemetry from MongoDB and Elasticsearch and keeps the settings people change (apps and keys, alert channels and rules, issues, users, SLOs, uptime checks, retention). It never writes telemetry. |
+| **Dashboard** | The web app, served by nginx. The same nginx routes `/api` to the Query API and `/ingest` to the ingest API, so everything is on one port. |
+| **MongoDB** | Events, request and response bodies, per-minute and per-hour request rollups, and every setting. |
+| **Elasticsearch** | The full-text search index. |
+| **RabbitMQ** | The durable queues between ingest and the worker, and between alert detection and alert delivery. |
+
+There is no object storage: request and response bodies live in MongoDB next to everything else.
+
+## A batch on its way
+
+1. Your app's SDK collects events in memory and sends them in gzip-compressed batches, every five
+   seconds or every 100 events.
+2. The ingest API checks the key, publishes the batch to the `batch-logs` queue and answers `202`.
+   If RabbitMQ is full it answers `503`, and the SDK keeps the batch and tries again.
+3. The worker stores the batch. Batches are idempotent, so several workers can share the queue.
+4. A batch that fails is retried; after five failed deliveries it moves to a dead-letter queue. Admins
+   see the count under **Settings → Failed messages** and can send the messages back for processing
+   once the cause is fixed.
+
+Reads over 24 hours or 7 days come from the per-minute and per-hour rollups, so they stay fast as data
+grows. Ranges of an hour or less are counted from the requests themselves.
+
+## Alerts
+
+Detection and delivery are separate, connected by a durable `alerts` queue, so ingestion stays fast and
+delivery retries on its own:
+
+- **As each batch is stored**: a new exception issue, a regression, a health check that degrades.
+- **Every 60 seconds**, for threshold rules: error rate, p95 latency, CPU, memory, no data, SLO burn.
+  A rule for all apps (`*`) covers every registered app.
+- **From uptime checks**: a check that goes down, a TLS certificate about to expire.
+- **From Metriquee's own monitoring**: one of its services or stores down, or the host disk nearly full.
+
+A rule does not fire again within its cooldown, and threshold rules send a message when things are
+back to normal. Every alert and its outcome per channel is kept in the alert history.
+
+## Two credentials
+
+Apps and people never share a credential:
+
+- **Apps** send with an **ingest key** (`X-Api-Key`), created by **Register app**. Keys are stored
+  hashed and shown once. Apps are identified by a fixed, non-secret `appId`.
+- **People** sign in with email and password, or with [single sign-on](/docs/dashboard/users-and-access/#single-sign-on),
+  and get an httpOnly session cookie. Scripts use a personal API token
+  (`Authorization: Bearer …`).
+
+A new key works, and a deleted key stops working, at once: the Query API announces key changes to the
+ingest API over RabbitMQ.

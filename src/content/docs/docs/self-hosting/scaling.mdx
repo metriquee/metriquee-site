@@ -1,0 +1,36 @@
+---
+title: Scaling
+description: How a Metriquee server grows, more workers, and which signs tell you what to grow.
+---
+
+Metriquee runs on one server. It grows **up** first (more memory and disk for Elasticsearch and
+MongoDB, by raising the limits in `.env`), and its worker grows **out** on that same server.
+
+## More workers
+
+The worker stores telemetry batches from the `batch-logs` queue. One worker processes
+`WORKER_CONCURRENCY` batches in parallel (`0`, the default, means one per CPU core it sees), and within
+a batch it writes to MongoDB and Elasticsearch side by side. Batches are idempotent, so several
+workers can share the queue:
+
+```bash
+docker compose up -d --scale worker-service=3
+```
+
+`WORKER_MEM_LIMIT` applies to each replica. The ingest API publishes over a pool of up to 8 RabbitMQ
+channels, so a queue that keeps growing needs more workers or more MongoDB and Elasticsearch capacity,
+not more ingest instances.
+
+## What to grow when
+
+| Sign | Grow |
+|---|---|
+| The `batch-logs` queue keeps growing, worker batch lag rising | Worker replicas or `WORKER_CONCURRENCY`. If the workers sit waiting, MongoDB or Elasticsearch. |
+| Slow searches and long time ranges, Elasticsearch near its memory limit | `ES_HEAP` and `ES_MEM_LIMIT`, and server memory for the file system cache |
+| MongoDB near its memory limit, slow overview pages | `MONGO_CACHE_GB` and `MONGO_MEM_LIMIT` |
+| Ingest answers `503` | RabbitMQ reached its watermark because the workers fall behind: workers first, then the `RABBITMQ_*` limits |
+| Ingest answers `429` | An app sends more than `INGEST_RATE_LIMIT_PER_SECOND` (default 100 requests a second per key) |
+| Host disk above 75% | The disk, or set [retention](/docs/dashboard/settings/#retention-and-storage) limits |
+
+System status shows the queue depth and each worker's last stored batch; the
+[Prometheus metrics](/docs/self-hosting/monitoring/#metrics-for-prometheus) give the details.

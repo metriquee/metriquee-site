@@ -1,0 +1,52 @@
+---
+title: Firewall
+description: Which ports to open for Metriquee, and why ufw alone does not close a port Docker publishes.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Metriquee publishes **one port, `METRIQUEE_PORT`** (default `8380`). MongoDB, Elasticsearch, RabbitMQ
+and the services' own ports are reachable only on the internal Docker network. Only the development
+overlay (`docker-compose.dev.yml`) publishes them, so never run it on a production server.
+
+Open only what clients need:
+
+| Where the reverse proxy runs | Open to the internet | `METRIQUEE_PORT` |
+|---|---|---|
+| On the same server (recommended) | `443` (and `80` for certificate renewal and the redirect), SSH for you | bound to loopback: `127.0.0.1:8380` |
+| On another machine | SSH for you | open to the proxy's address only |
+| No proxy (trusted LAN only) | nothing | open to the LAN only |
+
+Apps send telemetry to the same address as the dashboard (`/ingest`), so there is no second port to open
+for them.
+
+<Aside type="caution" title="Docker bypasses ufw">
+A port Docker publishes is opened in Docker's own iptables chains, before `ufw`'s rules run, so
+`ufw deny 8380` does **not** close it. Close it one of these ways:
+
+- bind it to loopback in `.env` (`METRIQUEE_PORT=127.0.0.1:8380`): the simplest, when the proxy is on
+  the same server;
+- use the cloud provider's firewall (security group), which sits outside the server;
+- or add rules to Docker's `DOCKER-USER` chain.
+</Aside>
+
+## Ubuntu 24.04 with the proxy on the same server
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
+```
+
+Then set `METRIQUEE_PORT=127.0.0.1:8380` in `.env` and run `docker compose up -d`.
+
+Check from another machine that only the expected ports answer, for example with `nmap -Pn <server>`.
+
+## Outgoing traffic
+
+The server needs to reach the container registry (`ghcr.io`) and GitHub for installs and upgrades, your
+alert channels (Telegram, webhook URLs), and whatever your [uptime checks](/docs/dashboard/uptime-and-slos/)
+watch.

@@ -1,0 +1,109 @@
+---
+title: Server requirements
+description: What server Metriquee needs, how big to make it, the memory profiles and measured throughput.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Metriquee is a set of Docker containers: Elasticsearch, MongoDB, RabbitMQ, three .NET services and
+the dashboard. The host needs **Docker Engine with the Compose plugin** (`docker compose`, v2) and
+nothing else: no .NET, no Node, no source checkout.
+
+| | To try it out | For production |
+|---|---|---|
+| Operating system | Any 64-bit Linux with Docker. Windows or macOS with Docker Desktop for tests only | **Ubuntu 24.04 LTS** |
+| CPU architecture | `amd64` or `arm64` | either |
+| CPU | 2 vCPU | see sizes below |
+| Memory | 4 GB (the small profile) | see sizes below |
+| Disk | 40 GB SSD | NVMe, on a volume you can grow |
+
+Docker Desktop on Windows and macOS runs the stack in a small VM with its own memory limit. That is
+fine for a look around, not for production.
+
+## How big a server
+
+It depends on how much your apps send. These sizes are a good place to start:
+
+| Size | Server | Fits |
+|---|---|---|
+| **Start** | 8 vCPU, 16 GB RAM, 500 GB NVMe | up to 10 apps and 5 million requests a day |
+| **Medium** | 16 vCPU, 64 GB RAM, 2–4 TB NVMe | 10–50 apps, up to 30 million requests a day |
+| **Large** | 32 vCPU, 128 GB RAM, 8 TB NVMe, 10 Gbit network | 50+ apps, up to 100 million requests a day |
+
+Elasticsearch and MongoDB grow with every stored event, and Elasticsearch uses free memory as file
+system cache for fast searches, so **memory and disk run out first, not CPU**. With a
+[retention limit](/docs/dashboard/settings/#retention-and-storage) a smaller server is enough; keeping
+everything forever (*Unlimited* retention) needs more disk.
+
+<Aside type="tip" title="Plan for the disk to grow">
+Put the Docker data directory (`/var/lib/docker`, which holds the volumes) on a disk or cloud volume
+that can be enlarged without reinstalling, and **add disk when usage reaches 75%**. System status
+turns yellow at 80% and red at 90%; at 95% Elasticsearch stops accepting writes. Keep backups on a
+different disk or machine.
+</Aside>
+
+## Memory profiles
+
+Every container runs with a memory limit. The installer picks a profile from the memory Docker can use
+and writes its values to `.env`:
+
+| | small (≈4 GB) | medium (≈8 GB) | large (16 GB+) |
+|---|---|---|---|
+| Elasticsearch heap / limit | 512m / 1280m | 1g / 2g | 3g / 5g |
+| MongoDB cache / limit | 0.25 GB / 768m | 1 GB / 2g | 2.5 GB / 4g |
+| RabbitMQ watermark / limit | 200MiB / 384m | 300MiB / 512m | 600MiB / 1g |
+| Ingest / worker / Query API | 256m / 384m / 384m | 384m / 768m / 768m | 512m / 1g / 1g |
+| Dashboard (nginx) | 64m | 64m | 128m |
+
+Set `METRIQUEE_PROFILE=small|medium|large` before running the installer to override its guess. Each
+value is a line in `.env` (see [Configuration](/docs/self-hosting/configuration/#memory)); change it and
+run `docker compose up -d`.
+
+- Keep the Elasticsearch heap at most half its limit, and never above 31g.
+- Keep the MongoDB cache about half its limit or less.
+- The .NET services size their heap from their container limit.
+- When RabbitMQ reaches its watermark it stops taking messages and the ingest API answers `503`, which
+  the SDK retries. The queue backs up instead of the host swapping.
+
+### A bigger server
+
+The largest profile is sized for 16 GB. On a 64 GB server, start from `METRIQUEE_PROFILE=large` and
+raise the limits in `.env`, leaving about a quarter of the memory to the operating system and the file
+system cache:
+
+```bash title=".env"
+ES_HEAP=12g              # Elasticsearch heap: at most half its limit, never above 31g
+ES_MEM_LIMIT=24g
+MONGO_CACHE_GB=8         # MongoDB cache: about half its limit
+MONGO_MEM_LIMIT=16g
+RABBITMQ_MEM_LIMIT=2g
+RABBITMQ_WATERMARK=1GiB
+INGEST_MEM_LIMIT=1g
+WORKER_MEM_LIMIT=2g      # per worker replica; run two, see Scaling
+QUERY_MEM_LIMIT=2g
+DASHBOARD_MEM_LIMIT=128m
+```
+
+That is about 49 GB of limits with two workers. Apply it with `docker compose up -d`, then watch the
+containers' memory on System status for the first weeks.
+
+## Measured throughput
+
+A load test (`tests/load/run.mjs` in the platform repository) sends batches of 50 HTTP events plus an
+exception, a metrics sample and five log lines. Every run below lasted two minutes and ended with no
+failed batch, every accepted event stored within a few seconds, and no container killed or restarted:
+
+| Profile | HTTP events/s | Batch p50 / p95 / p99 | Highest memory use at the end |
+| --- | --- | --- | --- |
+| small | 1,000 | 5.0 / 8.9 / 11.6 ms | Elasticsearch about 85% of 1280m |
+| small | 4,000 | 5.2 / 10.4 / 15.4 ms | Elasticsearch about 85% of 1280m, MongoDB 583m of 768m |
+| medium | 4,000 | 5.2 / 13.5 / 30.9 ms | Elasticsearch 1.64g of 2g |
+| medium | 8,000 | 8.6 / 19.5 / 31.6 ms | Elasticsearch 1.66g of 2g, MongoDB 1.16g of 2g |
+
+Elasticsearch sits near its limit by design: its heap is half of it and the rest is file system cache.
+Right after the medium run at 4,000 events/s, dashboard reads over 24 hours or 7 days answered in under
+150 ms (p95), from the rollups. The overview, endpoints and request chart over the last hour took about
+a second, because up to an hour they are counted from the requests themselves.
+
+These numbers come from a workstation in December 2026. A slower disk or CPU lowers them, so run the
+load test on your own server before relying on a number.

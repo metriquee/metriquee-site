@@ -1,0 +1,83 @@
+---
+title: Troubleshooting
+description: Common problems running a Metriquee server, and how to fix them.
+---
+
+Start with `docker compose ps` (state and health of every container) and
+`docker compose logs --tail 200 <service>`. If the dashboard opens, **System status** and
+**System logs** usually name the problem.
+
+For problems on the app side (nothing arrives, missing logs or spans), see
+[SDK troubleshooting](/docs/sdk/troubleshooting/).
+
+### `docker compose up` says `required variable … is missing a value`
+
+A `*_PASSWORD` or `SECRETS_ENCRYPTION_KEY` is empty in `.env`. There are no defaults; the installer
+generates them, or see [Manual install](/docs/self-hosting/install/#manual-install).
+
+### A container keeps restarting
+
+`docker inspect --format '{{.State.OOMKilled}}' <container>` prints `true` when it ran out of memory:
+raise its `*_MEM_LIMIT` (and the heap or cache with it) in `.env`, then `docker compose up -d`.
+Otherwise its logs say why.
+
+### MongoDB exits right after start on a new Linux kernel
+
+Kernels 6.19 to 7.0.13 crash `mongod` unless `GLIBC_TUNABLES=glibc.pthread.rseq=1` is set. The
+compose file sets it; keep it if you change the MongoDB service.
+
+### Nothing is stored any more; the worker logs Elasticsearch `index read-only` or `flood stage`
+
+The disk passed 95%. Free or add disk; Elasticsearch lifts the block by itself once usage falls under
+90%.
+
+### Apps get `503` from `/ingest`
+
+RabbitMQ reached its memory watermark because the workers fall behind, or RabbitMQ is down. The SDK
+keeps the data and retries. Check the queue on System status and the worker logs; see
+[Scaling](/docs/self-hosting/scaling/).
+
+### Apps get `429`
+
+One ingest key sends more than `INGEST_RATE_LIMIT_PER_SECOND` requests a second. The SDK retries after
+`Retry-After`; raise the limit or send bigger batches.
+
+### Apps get `401`
+
+The key in the connection string was deleted or mistyped. Register a key again for that app and update
+its connection string.
+
+### The connection string says `localhost` or `http://`
+
+It is built from the address the dashboard was opened on. Open the dashboard on the address apps use
+(through the proxy). If the proxy is on another machine, list it in
+[`TRUSTED_PROXIES`](/docs/self-hosting/https/#trusted-proxies), or its `X-Forwarded-*` headers are
+ignored. `INGEST_BASE_URL` overrides it when apps must use another address.
+
+### Sign-in does not stick behind the proxy
+
+The proxy must pass `Host` and `X-Forwarded-Proto`. Over HTTPS the session cookie is `Secure`, so a
+proxy that talks HTTPS to the browser but says `http` (or nothing) breaks it.
+
+### `docker pull` fails with `denied` or `manifest unknown`
+
+`METRIQUEE_VERSION` names a release that does not exist, or the server cannot reach `ghcr.io`. The
+images are public; no `docker login` is needed.
+
+### The dashboard loads but every page errors
+
+The Query API is not ready. Run `docker compose ps`, then:
+
+```bash
+docker compose exec dashboard wget -qO- http://query-api:8080/health/ready
+```
+
+### Events arrive late
+
+Ingestion is asynchronous; a few seconds is normal. Minutes mean the workers fall behind: watch
+`metriquee_worker_batch_lag_seconds` or the queue on System status.
+
+### Host data is empty on System status
+
+The worker's `/proc` and `/` mounts were removed, or you run Docker Desktop, where the "host" is
+Docker's VM.
