@@ -96,46 +96,6 @@
   color: var(--mq-stone);
 }
 
-.heartbeat {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-base);
-  margin-top: var(--sp-xl);
-  color: var(--mq-steel);
-}
-.dashLine {
-  flex: 1;
-  height: 1px;
-  background: repeating-linear-gradient(90deg, var(--mq-hairline) 0 6px, transparent 6px 12px);
-  max-width: 180px;
-}
-.heartbeatMid {
-  text-align: center;
-}
-.heartbeatCaption {
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-regular);
-  line-height: var(--lh-caption);
-  color: var(--mq-stone);
-  margin-bottom: var(--sp-xs);
-}
-.heartbeatBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-sm);
-  background: var(--mq-surface);
-  border: 1px solid var(--mq-hairline);
-  border-radius: var(--r-full);
-  padding: var(--sp-md) var(--sp-lg);
-}
-.heartbeatText {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-sm);
-  color: var(--mq-ink);
-}
-
 /* ---- security cards — why-buy-tile ---- */
 .cardsSection {
   padding: var(--sp-xl) var(--sp-xxl) var(--sp-section-lg);
@@ -192,8 +152,5 @@
   }
   .secCard {
     padding: var(--sp-lg);
-  }
-  .dashLine {
-    display: none;
   }
 }

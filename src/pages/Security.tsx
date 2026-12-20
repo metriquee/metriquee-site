@@ -9,7 +9,7 @@ export default function Security() {
       <section className={styles.hero}>
         <div className={styles.heroInner}>
           <div className={ui.eyebrow} style={{ marginBottom: 16 }}>Security &amp; data residency</div>
-          <h1 className={styles.h1}>The only telemetry that leaves your network is a license heartbeat.</h1>
+          <h1 className={styles.h1}>No telemetry leaves your network.</h1>
           <p className={styles.lead}>
             Metriquee is architected so your request data is physically incapable of reaching us.
             Here's exactly where every byte lives.
@@ -33,19 +33,6 @@ export default function Security() {
                 </div>
               ))}
             </div>
-          </div>
-          <div className={styles.heartbeat}>
-            <div className={styles.dashLine} />
-            <div className={styles.heartbeatMid}>
-              <div className={styles.heartbeatCaption}>license heartbeat only · no telemetry</div>
-              <div className={styles.heartbeatBadge}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="1.7" style={{ stroke: 'var(--mq-steel)' }}>
-                  <path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z" />
-                </svg>
-                <span className={styles.heartbeatText}>Metriquee licensing</span>
-              </div>
-            </div>
-            <div className={styles.dashLine} />
           </div>
         </div>
       </section>
