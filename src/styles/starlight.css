@@ -1,0 +1,106 @@
+/* Starlight (the documentation pages) dressed in the Metriquee tokens. Starlight's own styles live in
+   cascade layers, so these unlayered rules win. In Starlight's scale "white" is the strongest text and
+   "black" the page background, in both themes. */
+
+:root {
+  --sl-font: var(--font-sans);
+  --sl-font-mono: var(--font-mono);
+
+  /* dark theme (Starlight's default block) */
+  --sl-color-white: #f5f8fa;
+  --sl-color-gray-1: #e4e9ee;
+  --sl-color-gray-2: #c2cbd3;
+  --sl-color-gray-3: #8fa0ad;
+  --sl-color-gray-4: #6d7f8d;
+  --sl-color-gray-5: #2d3b44;
+  --sl-color-gray-6: #131c21;
+  --sl-color-black: #0a1317;
+  --sl-color-accent-low: #0d2a4f;
+  --sl-color-accent: #2b82f0;
+  --sl-color-accent-high: #6cb2ff;
+  --sl-color-bg-nav: #0a1317;
+  --sl-color-bg-sidebar: #0a1317;
+  --sl-color-hairline: #1f2b32;
+  --sl-color-hairline-light: #2d3b44;
+
+  --sl-color-green-low: rgba(66, 196, 99, 0.15);
+  --sl-color-green: #42c463;
+  --sl-color-green-high: #8fe0a4;
+  --sl-color-orange-low: rgba(255, 203, 77, 0.16);
+  --sl-color-orange: #ffcb4d;
+  --sl-color-orange-high: #ffe09a;
+  --sl-color-red-low: rgba(255, 92, 120, 0.15);
+  --sl-color-red: #ff5c78;
+  --sl-color-red-high: #ffb0be;
+  --sl-color-blue-low: rgba(74, 149, 245, 0.15);
+  --sl-color-blue: #4a95f5;
+  --sl-color-blue-high: #a9cdfb;
+
+  --sl-text-h1: 2.25rem; /* --fs-h1 */
+  --sl-text-h2: 1.75rem; /* --fs-h2 */
+  --sl-text-h3: 1.375rem;
+  --sl-text-h4: 1.125rem;
+}
+
+:root[data-theme='light'] {
+  --sl-color-white: #0a1317;
+  --sl-color-gray-1: #1c1e21;
+  --sl-color-gray-2: #444950;
+  --sl-color-gray-3: #5d6c7b;
+  --sl-color-gray-4: #8595a4;
+  --sl-color-gray-5: #ced0d4;
+  --sl-color-gray-6: #f1f4f7;
+  --sl-color-gray-7: #f7f9fb;
+  --sl-color-black: #ffffff;
+  --sl-color-accent-low: #dbeafe;
+  --sl-color-accent: #0064e0;
+  --sl-color-accent-high: #0457cb;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #ffffff;
+  --sl-color-hairline: #dee3e9;
+  --sl-color-hairline-light: #dee3e9;
+  --sl-color-hairline-shade: #dee3e9;
+
+  --sl-color-green-low: rgba(49, 162, 76, 0.12);
+  --sl-color-green: #31a24c;
+  --sl-color-green-high: #1e7b35;
+  --sl-color-orange-low: rgba(247, 185, 40, 0.18);
+  --sl-color-orange: #f7b928;
+  --sl-color-orange-high: #8a5a00;
+  --sl-color-red-low: rgba(228, 30, 63, 0.1);
+  --sl-color-red: #e41e3f;
+  --sl-color-red-high: #c4122f;
+  --sl-color-blue-low: rgba(24, 118, 242, 0.1);
+  --sl-color-blue: #1876f2;
+  --sl-color-blue-high: #1460c8;
+}
+
+/* Headings: medium weight like the dashboard's page titles */
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6),
+h1#_top {
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+}
+
+/* Focus ring from the design system */
+:focus-visible {
+  outline: 2px solid var(--mq-focus);
+  outline-offset: 2px;
+}
+
+/* Screenshots in the docs: card-like frame */
+.sl-markdown-content img.shot,
+.sl-markdown-content figure.shot img {
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+}
+.sl-markdown-content figure.shot figcaption {
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  margin-top: var(--sp-xs);
+}
+
+/* Tables: hairlines and a soft header like the dashboard's tables */
+.sl-markdown-content table th {
+  background: var(--surface-2);
+}
