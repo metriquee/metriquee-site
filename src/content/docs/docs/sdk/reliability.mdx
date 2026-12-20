@@ -1,0 +1,37 @@
+---
+title: Reliability and privacy
+description: What the .NET SDK does when Metriquee cannot be reached, and how it masks and limits what it sends.
+---
+
+## When the platform is down
+
+The SDK never blocks or fails a request because Metriquee is down. Events go into a bounded in-memory
+queue, and one background loop sends them:
+
+| Situation | What the SDK does |
+|---|---|
+| Network error, timeout, HTTP 408, 429 or 5xx | Retries the batch up to 3 times with exponential backoff and jitter, honouring `Retry-After`. |
+| Still failing after the retries | Pauses sending for 30 seconds, doubling up to 5 minutes while it keeps failing, and keeps the unsent batch. Logs one Warning per pause: `Metriquee ingest unreachable; pausing sends …` |
+| Platform back | Sends the kept batches in order and logs `Metriquee ingest reachable again; sending resumed`. |
+| Queue full (`Batch.MaxQueueSize`) | Drops the oldest events. The number dropped is sent with the next batch and shown on the app's **Overview**. |
+| HTTP 401 (key rejected) | Logs one Error (`… rejected the ingest key (401). Check Sender.ConnectionString …`) and drops batches until the key is fixed; not retried. |
+| HTTP 400 or 413 | Logs a Warning and drops that batch; not retried. |
+| App shutdown | Flushes the queue once. |
+| Log-level rules cannot be read | Keeps the last rules it read (the defaults until the first successful read). |
+
+Nothing is written to disk, so events still queued when the process is killed are lost.
+
+## Privacy and limits
+
+- Sensitive headers and [masked fields](/docs/sdk/settings/#http) become `***` before anything is
+  recorded: in bodies, headers, the `Referer` query string, and log properties and messages.
+- Bodies are recorded only when turned on. The whole body is masked first and only then cut to
+  `MaxBodyBytes`. A body larger than 1 MB, or a declared JSON body that does not parse (so it cannot be
+  masked), is not sent: a short `[body omitted: …]` note is recorded instead.
+- Request bodies are never read past 1 MB (a larger declared `Content-Length` is not read at all), and
+  your application still receives the full body. For `multipart/form-data` only part names, file names,
+  content types and sizes are recorded; field values are masked and file contents are skipped.
+- Every HTTP event carries the real request and response size and, for recorded bodies, a status:
+  `full`, `truncated`, `binary`, `too_large` or `unmaskable`. The dashboard shows it next to the body.
+- HTTP events, exceptions, logs and spans share the W3C trace id of `Activity.Current`
+  (`HttpContext.TraceIdentifier` as a fallback), so they link to each other in the dashboard.

@@ -1,0 +1,47 @@
+---
+title: Console logs
+description: The SDK's coloured one-line console output, its themes, and how to quieten or turn it off.
+---
+
+The SDK formats every `ILogger` entry of your app as one coloured line:
+
+```
+[12:04:31 INF] Hosting.Lifetime Now listening on: http://localhost:5000
+[12:04:33 INF] Metriquee.Http HTTP GET /orders responded 200 in 12 ms (trace 4bf92f3577b34da6a3ce929d0e0e4736)
+[12:04:35 WRN] Orders.Service Order 42 for ada is late (trace 1c0f…)
+```
+
+- Level colours, the message's values highlighted, exceptions laid out below the line.
+- The trace id of the current request at the end of the line (`Console.ShowTraceId`).
+- One `Metriquee.Http` line per request: 2xx and 3xx as Information, 4xx as Warning, 5xx as Error.
+  Quieten it like any category:
+
+  ```json title="appsettings.json"
+  { "Logging": { "LogLevel": { "Metriquee.Http": "Warning" } } }
+  ```
+
+## Options
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Console.Enabled` | `true` | Format console output with the Metriquee formatter. `false` leaves the console exactly as the host set it up. |
+| `Console.ReplaceDefaultLogger` | `true` | Remove the host's default providers (console, debug, event source, event log) so this console is the only output. `false` keeps them and only changes the console format. Set it in the `AddMetriquee` lambda. |
+| `Console.Theme` | `Dark` | `Dark`, `Light` or `None` (no colours). |
+| `Console.TimestampFormat` | `HH:mm:ss` | Time at the start of each line. |
+| `Console.ShowTraceId` | `true` | Append the current trace id to lines logged inside a request. |
+
+Setting the `NO_COLOR` environment variable also turns colours off, which helps when a log collector
+reads stdout.
+
+```csharp
+using Metriquee.NetCore.Options;
+
+builder.Services.AddMetriquee(opts =>
+{
+    opts.Console.Theme = ConsoleTheme.Light;
+    opts.Console.TimestampFormat = "HH:mm:ss.fff";
+});
+```
+
+The console filters with the standard `Logging:LogLevel` settings in `appsettings.json`. What is sent to
+the platform is filtered separately; see [Logs on the platform](/docs/sdk/logs/).

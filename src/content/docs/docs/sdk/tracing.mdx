@@ -1,0 +1,58 @@
+---
+title: Distributed tracing
+description: OpenTelemetry tracing in the .NET SDK, your own spans, sampling, and how traces connect to requests and exceptions.
+---
+
+`AddMetriquee` sets up the official [OpenTelemetry .NET](https://opentelemetry.io/docs/languages/dotnet/)
+SDK: a span for each incoming request and each outgoing `HttpClient` call, propagated with the W3C
+`traceparent` header, exported over OTLP to the same ingest endpoint and key.
+
+The trace page shows the spans as a waterfall, next to the trace's requests, exceptions and logs, which
+carry the same trace id.
+
+![A trace waterfall in the dashboard](../../../../assets/screenshots/trace.png)
+
+## Your own spans
+
+Create spans with an `ActivitySource` and name it in `Tracing.Sources`:
+
+```csharp
+using System.Diagnostics;
+
+static readonly ActivitySource Checkout = new("Shop.Checkout");
+
+builder.Services.AddMetriquee(opts =>
+{
+    opts.Tracing.Sources.Add("Shop.Checkout");   // wildcards work: "Shop.*"
+    opts.Tracing.SampleRate = 0.2;               // record 1 in 5 new traces
+});
+
+using (var span = Checkout.StartActivity("charge card"))
+{
+    span?.SetTag("payment.provider", "stripe");
+    await payments.ChargeAsync(order);
+}
+```
+
+## How it behaves
+
+- A request that arrives with a `traceparent` follows the caller's sampling decision, so traces are
+  never cut in half.
+- Requests on `Http.ExcludedPaths` and the SDK's own calls to Metriquee are not traced.
+- An app that already configures OpenTelemetry keeps its exporters and instrumentation; Metriquee adds
+  its own OTLP exporter to the same tracer provider. A sampler the app sets after `AddMetriquee`
+  replaces Metriquee's.
+- Spans carry the [resource tags](/docs/sdk/settings/#resource-tags) as `deployment.environment.name`,
+  `service.version` and `host.name`.
+
+## Settings
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Tracing.IsEnabled` | `true` | Set up OpenTelemetry tracing. Lambda only. |
+| `Tracing.SampleRate` | `1` | Share of new traces recorded (0 to 1); an incoming `traceparent` decides for its own trace. |
+| `Tracing.Sources` | empty | Your `ActivitySource` names to record (`"Shop.*"` works). Lambda only. |
+| `Tracing.HttpClientSpans` | `true` | Spans for outgoing `HttpClient` calls. Lambda only. |
+| `Tracing.ServiceName` | entry assembly name | OpenTelemetry `service.name`. |
+
+Services in other languages can join the same traces: see [OpenTelemetry](/docs/sdk/opentelemetry/).

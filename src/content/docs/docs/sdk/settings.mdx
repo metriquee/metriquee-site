@@ -1,0 +1,121 @@
+---
+title: SDK settings
+description: Every setting of the Metriquee .NET SDK, with defaults, and how to set them from code or configuration.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+All settings live on `MetriqueeOptions`. Set them in the `AddMetriquee(opts => …)` lambda, or bind a
+configuration section:
+
+```csharp
+builder.Services.AddMetriquee();
+builder.Services.Configure<Metriquee.NetCore.Options.MetriqueeOptions>(
+    builder.Configuration.GetSection("Metriquee"));
+```
+
+```json title="appsettings.json"
+{
+  "Metriquee": {
+    "Sender":     { "ConnectionString": "https://mq_live_abc123@metriquee.example.com/ingest" },
+    "Console":    { "Theme": "Dark", "ShowTraceId": true },
+    "Http":       { "ShouldCaptureRequestBody": true, "MaxBodyBytes": 32768, "ExcludedPaths": ["/health"] },
+    "Tracing":    { "SampleRate": 0.5 },
+    "Exceptions": { "MaxStackTraceLines": 100 },
+    "Metrics":    { "IntervalSeconds": 30 },
+    "Health":     { "IntervalSeconds": 60 }
+  }
+}
+```
+
+<Aside type="caution" title="Lambda only">
+Settings marked **lambda only** are read when `AddMetriquee` runs, so set them in its lambda; a
+configuration section does not change them.
+</Aside>
+
+## Sender
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Sender.ConnectionString` | `""` | `scheme://<ingest key>@host[:port][/path]`: endpoint and key in one. Telemetry is sent only when it is set. A malformed value stops the app at start. |
+
+## Console
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Console.Enabled` | `true` | Format console output with the Metriquee formatter. |
+| `Console.ReplaceDefaultLogger` | `true` | Remove the host's default providers (console, debug, event source, event log) so this console is the only output; `false` keeps them. **Lambda only.** |
+| `Console.Theme` | `Dark` | `Dark`, `Light` or `None` (no colours; also when `NO_COLOR` is set). |
+| `Console.TimestampFormat` | `HH:mm:ss` | Time at the start of each line. |
+| `Console.ShowTraceId` | `true` | Append the current trace id to lines logged inside a request. |
+
+## Logs
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Logs.IsEnabled` | `true` | Send the app's `ILogger` entries to the platform. Levels are [set per app in the dashboard](/docs/sdk/logs/). |
+
+## HTTP
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Http.IsEnabled` | `true` | Record HTTP requests. |
+| `Http.SampleRate` | `1` | Share of requests sent (0 to 1). 5xx and requests with an exception are always sent; the dashboard weighs the rest by 1 / rate. |
+| `Http.ShouldCaptureRequestBody` | `false` | Record request bodies (masked first). |
+| `Http.ShouldCaptureResponseBody` | `false` | Record response bodies (masked first). |
+| `Http.MaxBodyBytes` | `32768` (32 KB) | Bytes kept per body, request and response separately; the rest is cut after masking. At most 128 KB: larger values are lowered. |
+| `Http.CapturedContentTypes` | `application/json`, `*+json`, `text/*`, `application/xml`, `*+xml`, `application/x-www-form-urlencoded` | Only bodies of these types are recorded; others become `[binary: <type>, <size>]`, and bodies without a `Content-Type` are skipped. |
+| `Http.ExcludedPaths` | empty | Path prefixes not recorded or traced (case-insensitive), e.g. `/health`. |
+| `Http.SensitiveHeaders` | `Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Proxy-Authorization` | Header values replaced with `***`. A header whose name matches `MaskedFields` is masked too. |
+| `Http.MaskedFields` | `password`, `passwd`, `pwd`, `secret`, `token`, `access_token`, `refresh_token`, `apikey`, `api_key`, `authorization`, `cardnumber`, `cvv`, `cvc`, `pin`, `iban`, `ssn`, `otp`, `privatekey`, `clientsecret`, `connectionstring` | Values replaced with `***` in JSON (any depth), form bodies, log properties and messages, and the query string of `Referer`. Case and separators are ignored and matching is partial (`user_password`, `accessToken`); entries of three letters or fewer must be a whole word (`userPin` matches `pin`, `shipping` does not). Use `Add` and `Remove` to change the list. |
+
+## Exceptions
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Exceptions.IsEnabled` | `true` | Record unhandled exceptions. |
+| `Exceptions.IncludeStackTrace` | `true` | Include stack traces. |
+| `Exceptions.MaxStackTraceLines` | `100` | Cut stack traces after this many lines. |
+| `Exceptions.ExcludedExceptions` | empty | Full type names of exceptions not recorded, e.g. `System.OperationCanceledException`. |
+
+## Tracing
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Tracing.IsEnabled` | `true` | Set up OpenTelemetry tracing. **Lambda only.** |
+| `Tracing.SampleRate` | `1` | Share of new traces recorded (0 to 1); an incoming `traceparent` decides for its own trace. |
+| `Tracing.Sources` | empty | Your `ActivitySource` names to record (`"Shop.*"` works). **Lambda only.** |
+| `Tracing.HttpClientSpans` | `true` | Spans for outgoing `HttpClient` calls. **Lambda only.** |
+| `Tracing.ServiceName` | entry assembly name | OpenTelemetry `service.name`. |
+
+## Resource tags
+
+Stamped onto every batch (and onto spans as `deployment.environment.name`, `service.version` and
+`host.name`), so the dashboard can filter by environment and release. Left blank, they fill themselves.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Resource.Environment` | `IHostEnvironment.EnvironmentName` (e.g. `Production`) | Deployment environment. |
+| `Resource.Release` | entry assembly informational version | Running app version, e.g. `1.4.2`. Set it per deploy (CI build number or git tag) for release tracking. |
+| `Resource.Host` | machine name | Host or instance name. |
+
+## Metrics, health and batching
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Metrics.IsEnabled` | `true` | Collect runtime metrics (CPU, memory, GC, thread pool, requests/s). |
+| `Metrics.IntervalSeconds` | `30` | Seconds between samples. |
+| `Health.IsEnabled` | `true` | Publish health (your checks, or a single `self: Healthy` without checks). |
+| `Health.IntervalSeconds` | `60` | Seconds between health publishes. |
+| `Batch.MaxBatchSize` | `100` | Events that trigger a send before the interval. |
+| `Batch.FlushIntervalSeconds` | `5` | Seconds between periodic sends. |
+| `Batch.MaxPayloadSizeMb` | `2` | Larger batches are split. At most `10` (the platform rejects larger requests): larger values are lowered. |
+| `Batch.CompressPayload` | `true` | Send batches gzip-compressed (the size limits apply to the uncompressed JSON). |
+| `Batch.RequestTimeoutSeconds` | `10` | Timeout of one request to the ingest API; a timeout is retried. |
+| `Batch.MaxQueueSize` | `10000` | Events kept in memory while waiting to be sent; see [When the platform is down](/docs/sdk/reliability/). |
+
+## Other
+
+| Setting | Default | What it does |
+|---|---|---|
+| `BeforeSend` | none | Change or drop HTTP and exception events before they are queued; see [Change or drop events](/docs/sdk/capture/#change-or-drop-events). |
