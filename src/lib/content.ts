@@ -11,7 +11,6 @@ export interface NavLink {
 
 export const NAV_LINKS: NavLink[] = [
   { label: 'Features', to: '/features' },
-  { label: 'Pricing', to: '/pricing' },
   { label: 'Security', to: '/security' },
   { label: 'Docs', to: '/docs' },
 ];
@@ -55,7 +54,6 @@ export const PAINS: string[] = [
   'Vendor lock-in — your history lives in a format you can’t export.',
 ];
 export const GAINS: string[] = [
-  'Flat per-instance license. Volume never changes the price.',
   'Ingest API, dashboard and datastore all run inside your own VPC.',
   'Every request captured — no sampling, full fidelity by default.',
   'Open-core, and every datastore runs on your side. Your data, in databases you own.',
@@ -163,94 +161,6 @@ export const EXTRA_FEATURES: Capability[] = [
   { name: 'Settings & policies', icon: ICON.gear, accent: 'var(--mq-primary)', desc: 'Control exactly what is captured: field-masking rules, body truncation limits, per-environment retention, capture toggles and team access.' },
 ];
 
-/* ---------- Pricing tiers ---------- */
-export interface Tier {
-  name: string;
-  tagline: string;
-  price: string;
-  unit: string;
-  sub: string;
-  cta: string;
-  to: string;
-  primary: boolean;
-  highlight: boolean;
-  badge: string;
-  incLabel: string;
-  features: string[];
-}
-export const TIERS: Tier[] = [
-  {
-    name: 'Community',
-    tagline: 'The open-core, free to self-host forever.',
-    price: '$0',
-    unit: '/ forever',
-    sub: 'Apache-2.0 · unlimited instances',
-    cta: 'Start self-hosting',
-    to: '/docs',
-    primary: false,
-    highlight: false,
-    badge: 'OPEN SOURCE',
-    incLabel: 'Includes',
-    features: ['All eight dashboard surfaces', 'Full-fidelity capture, no sampling', 'Your own datastores, your data', '7-day retention (configurable)', 'Community support on GitHub'],
-  },
-  {
-    name: 'Team',
-    tagline: 'For teams that want policies, retention and support.',
-    price: '$149',
-    unit: '/ instance / mo',
-    sub: '14-day trial · billed per instance',
-    cta: 'Start free trial',
-    to: '/docs',
-    primary: true,
-    highlight: true,
-    badge: 'MOST POPULAR',
-    incLabel: 'Everything in Community, plus',
-    features: ['Long / custom data retention', 'Field-masking & capture policies', 'Team management & roles', 'Email support, next-business-day', 'Guided upgrades'],
-  },
-  {
-    name: 'Enterprise',
-    tagline: 'For regulated and air-gapped environments.',
-    price: 'Custom',
-    unit: '',
-    sub: 'Annual · volume licensing',
-    cta: 'Book a demo',
-    to: '/security',
-    primary: false,
-    highlight: false,
-    badge: 'SELF-HOSTED',
-    incLabel: 'Everything in Team, plus',
-    features: ['SSO / SAML & SCIM', 'Air-gapped & on-prem install', 'Audit logging & RBAC', 'SLA & priority support', 'Dedicated onboarding'],
-  },
-];
-
-/* ---------- Comparison table ---------- */
-export type CompareValue = boolean | string;
-export interface CompareRow {
-  label: string;
-  values: [CompareValue, CompareValue, CompareValue];
-}
-export const COMPARE: CompareRow[] = [
-  { label: 'All 8 dashboard surfaces', values: [true, true, true] },
-  { label: 'Full-fidelity capture', values: [true, true, true] },
-  { label: 'Data retention', values: ['7 days', 'custom', 'unlimited'] },
-  { label: 'Field-masking policies', values: [false, true, true] },
-  { label: 'Team roles & management', values: [false, true, true] },
-  { label: 'SSO / SAML & audit log', values: [false, false, true] },
-  { label: 'Support', values: ['community', 'email', 'SLA'] },
-];
-
-/* ---------- FAQ ---------- */
-export interface Faq {
-  q: string;
-  a: string;
-}
-export const FAQS: Faq[] = [
-  { q: 'What does "per instance" mean?', a: 'One license covers one running Metriquee server, regardless of how many engineers view it or how many requests it ingests. Add apps and environments freely.' },
-  { q: 'Is the Community edition really free?', a: 'Yes. The open-core is Apache-2.0 and free to self-host with no instance limit. Paid tiers add retention, policies and support — not core functionality.' },
-  { q: 'Where is my data stored?', a: 'In MongoDB, MinIO and Elasticsearch instances you run inside your own network. Metriquee never receives request bodies, headers or stack traces — only a license heartbeat.' },
-  { q: 'Can we run it fully air-gapped?', a: 'On the Enterprise tier, yes. The install supports offline license activation with no outbound connectivity required.' },
-];
-
 /* ---------- Security topology ---------- */
 export interface TopologyNode {
   name: string;
@@ -264,7 +174,7 @@ export const TOPOLOGY: TopologyNode[] = [
   { name: 'Your app + agent', sub: 'ASP.NET Core', icon: ICON.code, arrow: true },
   { name: 'Ingest API', sub: 'X-Api-Key · enqueue', icon: ICON.server, arrow: true },
   { name: 'Worker', sub: 'persist · index', icon: ICON.cpu, arrow: true },
-  { name: 'Your datastores', sub: 'Mongo · MinIO · Elastic', icon: ICON.db, arrow: false },
+  { name: 'Your datastores', sub: 'MongoDB · Elasticsearch', icon: ICON.db, arrow: false },
 ];
 
 /* ---------- Security cards ---------- */
@@ -278,9 +188,9 @@ export const SECURITY_CARDS: SecurityCard[] = [
   { name: 'Field masking', icon: ICON.eye, accent: 'var(--mq-primary)', desc: 'Declare which headers and body fields to mask or drop. Tokens, cards and PII are redacted at the ingest API, before anything is stored.' },
   { name: 'Body truncation', icon: ICON.code, accent: 'var(--mq-primary)', desc: 'Bodies are captured as structured JSON and truncated to a configurable size cap, so a large payload can never bloat or leak into storage.' },
   { name: 'Retention you control', icon: ICON.clock, accent: 'var(--mq-primary)', desc: 'Set retention per environment. Data ages out on your schedule, in your database — no vendor holding history hostage.' },
-  { name: 'No outbound telemetry', icon: ICON.no, accent: 'var(--mq-primary)', desc: 'The only connection to Metriquee is a periodic license heartbeat. Request data is architecturally incapable of reaching us.' },
-  { name: 'SSO, RBAC & audit', icon: ICON.users, accent: 'var(--mq-primary)', desc: 'On Enterprise, wire up SAML/SCIM, scope access with roles, and keep an audit log of who viewed what.' },
-  { name: 'Air-gap ready', icon: ICON.shield, accent: 'var(--mq-primary)', desc: 'Offline license activation and no runtime dependency on the public internet make fully air-gapped deployments a first-class path.' },
+  { name: 'No outbound telemetry', icon: ICON.no, accent: 'var(--mq-primary)', desc: 'Nothing is sent to Metriquee. Requests, exceptions and logs stay in the datastores you run.' },
+  { name: 'SSO, RBAC & audit', icon: ICON.users, accent: 'var(--mq-primary)', desc: 'Sign in with your identity provider, scope access with roles, and keep an audit log of who changed what.' },
+  { name: 'Air-gap ready', icon: ICON.shield, accent: 'var(--mq-primary)', desc: 'No runtime dependency on the public internet: the whole stack runs on your own hosts, fully air-gapped if you need it.' },
 ];
 
 /* ---------- Docs ----------
@@ -350,11 +260,9 @@ export const PACKAGES: AgentPackage[] = [
 
 /** Compose defaults, straight from the self-hosted README. */
 export const PORTS: { url: string; service: string }[] = [
-  { url: 'http://localhost:3000', service: 'Dashboard' },
-  { url: 'http://localhost:5000', service: 'Ingest API' },
-  { url: 'http://localhost:5001', service: 'Query API' },
-  { url: 'http://localhost:15672', service: 'RabbitMQ management' },
-  { url: 'http://localhost:9001', service: 'MinIO console' },
+  { url: 'http://localhost:8380', service: 'Dashboard' },
+  { url: 'http://localhost:8380/api', service: 'Query API' },
+  { url: 'http://localhost:8380/ingest', service: 'Ingest API' },
 ];
 
 export interface DocStep {
@@ -452,7 +360,6 @@ export const FOOTER_COLS: FooterCol[] = [
     title: 'Product',
     links: [
       { label: 'Features', to: '/features' },
-      { label: 'Pricing', to: '/pricing' },
       { label: 'Security', to: '/security' },
       { label: 'Get started', to: '/docs' },
     ],
@@ -471,7 +378,6 @@ export const FOOTER_COLS: FooterCol[] = [
     links: [
       { label: 'About', to: '/' },
       { label: 'Contact', to: '/security' },
-      { label: 'License', to: '/pricing' },
       { label: 'Status', to: '/security' },
     ],
   },

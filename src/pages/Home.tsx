@@ -157,9 +157,8 @@ export default function Home() {
             <div className={ui.eyebrow} style={{ marginBottom: 16 }}>Data ownership</div>
             <h2 className={styles.ownTitle}>Your telemetry never leaves your network.</h2>
             <p className={styles.ownLead}>
-              The ingest API, the dashboard, and the datastore all run inside your VPC. Metriquee's
-              licensing server only ever sees a heartbeat — never a request body, never a stack trace,
-              never a customer record.
+              The ingest API, the dashboard, and the datastore all run inside your VPC. Nothing is sent
+              to Metriquee — never a request body, never a stack trace, never a customer record.
             </p>
             <button className={ui.linkBlue} style={{ fontSize: 15 }} onClick={() => navigate('/security')}>
               How the architecture keeps data in →
@@ -210,7 +209,6 @@ export default function Home() {
             <p className={styles.finalLead}>One installer brings up the whole stack. Free and self-hosted, forever.</p>
             <div className={styles.finalBtns}>
               <button className={styles.ctaDarkPrimary} onClick={() => navigate('/docs')}>Start self-hosting</button>
-              <button className={styles.ctaDarkSecondary} onClick={() => navigate('/pricing')}>See pricing</button>
             </div>
           </div>
         </div>
