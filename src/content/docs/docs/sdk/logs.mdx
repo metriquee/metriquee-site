@@ -1,0 +1,44 @@
+---
+title: Logs on the platform
+description: How your app's ILogger entries reach the Logs page, and how to set which levels are sent from the dashboard.
+---
+
+With a connection string set, your app's `ILogger` entries also appear on the app's **Logs** page:
+level, category, message, structured values and scope values as properties, the exception and the
+trace id, so a request's logs are one click away from the request.
+
+Values whose name is sensitive (see `Http.MaskedFields` in [Settings](/docs/sdk/settings/#http)), such
+as `password`, are masked in the properties and in the message.
+
+## Which levels are sent
+
+**The levels sent are set in the dashboard, per app, not in `appsettings.json`.** Open the app's
+**App settings** page and edit the **Log levels** rules: a category prefix and the minimum level sent
+for it (`None` sends nothing). The longest matching prefix wins. The defaults:
+
+| Category | Minimum level sent |
+|---|---|
+| everything | `Information` |
+| `Microsoft.*`, `System.*` | `Warning` |
+
+The SDK reads the rules when it starts and again every 60 seconds, so a change applies without a
+restart or a deploy. If the platform cannot be reached it keeps the last rules it read.
+
+![The app settings page with log level rules](../../../../assets/screenshots/app-settings.png)
+
+## What is never sent
+
+The SDK's own entries (`Metriquee.*`, including the per-request `Metriquee.Http` line) are never sent:
+the request itself is already on the Requests page.
+
+## Turn it off
+
+```csharp
+builder.Services.AddMetriquee(opts =>
+{
+    opts.Logs.IsEnabled = false;
+});
+```
+
+`Logging:LogLevel` in `appsettings.json` filters only the [console](/docs/sdk/console-logs/), not what
+is sent.

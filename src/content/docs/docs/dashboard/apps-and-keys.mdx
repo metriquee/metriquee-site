@@ -1,0 +1,44 @@
+---
+title: Apps and API keys
+description: Register an app to get its connection string, manage its ingest keys, rename or delete it.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Every service that sends telemetry is an **app**. Admins manage them on **Apps & API keys**.
+
+![The Apps & API keys page](../../../../assets/screenshots/apps.png)
+
+## Register an app
+
+Click **Register app**, give it a name (for example *Orders Service*) and, if you like, its own
+retention instead of the defaults. Metriquee shows the app's **connection string** once:
+
+```
+https://<ingest key>@metriquee.example.com/ingest
+```
+
+Put it in the app's `Metriquee:Sender:ConnectionString` setting (see the [.NET SDK](/docs/sdk/dotnet/)).
+
+The connection string is built from the address you opened the dashboard on. Open the dashboard on the
+address your apps can reach before you register (see [HTTPS](/docs/self-hosting/https/)), or set
+[`INGEST_BASE_URL`](/docs/self-hosting/configuration/#addresses-and-proxies).
+
+<Aside type="caution">
+The key is shown once and stored hashed; Metriquee cannot show it again. If it is lost, create a new key.
+</Aside>
+
+## Ingest keys
+
+**Ingest keys** lists an app's keys with when each was created and last used. Create a second key to
+rotate without downtime: give the app the new key, then delete the old one. A deleted key stops working
+at once, and the app's SDK logs `rejected the ingest key (401)`.
+
+Each app has a fixed, non-secret `appId`. One ingest key may send up to
+`INGEST_RATE_LIMIT_PER_SECOND` requests a second (default 100).
+
+## Rename or delete
+
+**Rename** changes only the display name. **Delete** asks you to type the app's exact name, then removes
+the app and its data in a background job. Its keys stop working at once, and the deletion is recorded
+in the audit log.

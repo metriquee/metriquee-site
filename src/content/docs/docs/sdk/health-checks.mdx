@@ -1,0 +1,41 @@
+---
+title: Health checks
+description: Write custom health checks with IMetriqueeChecker and see them on the app's Health page.
+---
+
+Implement `IMetriqueeChecker`. Each check runs on its own interval and appears in the dashboard with its
+status, last-run time and message, and the app gets one status: the worst of its checks.
+
+```csharp
+using Metriquee.NetCore.Checks;
+
+public sealed class DatabaseHealthCheck(MyDbContext db) : IMetriqueeChecker
+{
+    public async Task<MetriqueeCheckResult> CheckHealthAsync(CancellationToken ct = default)
+        => await db.Database.CanConnectAsync(ct)
+            ? MetriqueeCheckResult.Healthy("Database reachable")
+            : MetriqueeCheckResult.Unhealthy("Cannot reach database");
+}
+```
+
+Register checks in the `AddMetriquee` lambda (not in `appsettings.json`):
+
+```csharp
+builder.Services.AddMetriquee(opts =>
+{
+    opts.Health.AddChecker<DatabaseHealthCheck>("database", 30);             // runs every 30 s
+    opts.Health.AddChecker<RedisHealthCheck>("redis", 15, isEnabled: false); // registered but off
+});
+```
+
+- Checkers are resolved from a fresh DI scope for each run, so you can inject scoped services such as a
+  `DbContext`.
+- A check that throws is reported as `Unhealthy` without affecting the others.
+- The console logs a check only when its status changes: one Warning when it fails, one Information
+  when it recovers (the exception's stack only at `Debug`). The platform gets every result.
+- Without any checks the SDK publishes a single `self: Healthy`, every `Health.IntervalSeconds`
+  (default 60).
+
+![The Health page in the dashboard](../../../../assets/screenshots/health.png)
+
+An alert rule on a degraded health check is described under [Alerts](/docs/dashboard/alerts/).

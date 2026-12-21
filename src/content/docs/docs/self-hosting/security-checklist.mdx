@@ -1,0 +1,61 @@
+---
+title: Security checklist
+description: What to check before you give anyone the address of your Metriquee install, and how data at rest and secrets are handled.
+---
+
+Before you give the address to anyone:
+
+- [ ] **HTTPS** in front of the dashboard ([reverse proxy](/docs/self-hosting/https/)). Plain HTTP only
+      on a trusted LAN.
+- [ ] **Only the proxy reaches `METRIQUEE_PORT`**; no storage ports published, no development overlay
+      ([Firewall](/docs/self-hosting/firewall/)).
+- [ ] **The first account created by you**, right after the install. It becomes the superadmin and
+      closes registration. Invite everyone else with the least role they need.
+- [ ] **Disk encryption** for the Docker data directory and the backup directory (see below).
+      Telemetry holds request bodies, user ids and emails.
+- [ ] **`.env` kept secret.** It holds every storage password and `SECRETS_ENCRYPTION_KEY`. Keep it
+      readable by root (or the Docker admin user) only, `chmod 600 .env`, and never commit it.
+- [ ] **A copy of `SECRETS_ENCRYPTION_KEY` and `.env` outside the server**, in a password manager or
+      secret store. Without the key, stored alert channel secrets and the single sign-on client secret
+      cannot be read after a rebuild.
+- [ ] **Backups** scheduled, copied off the server, and a restore tested. Archives contain `.env`
+      too: store them where only you can read them.
+- [ ] **Updates** for the host OS (`unattended-upgrades` on Ubuntu) and for Metriquee: watch the
+      [releases](https://github.com/metriquee/metriquee-self-hosted/releases). Security fixes go into
+      the latest release only.
+- [ ] **SSH** with keys only, no password login, no root login.
+- [ ] **Retention** set on purpose for data that holds personal data, and body indexing turned off for
+      apps whose bodies nobody needs to search (see below).
+- [ ] **Alerts** about [Metriquee itself](/docs/self-hosting/monitoring/#alerts-about-metriquee-itself),
+      and an uptime check on the dashboard URL from outside.
+- [ ] The **audit log** (`/system/audit`) reviewed now and then.
+
+## Data at rest
+
+Metriquee stores what apps send, request and response bodies included (after the SDK's masking), in
+the MongoDB and Elasticsearch volumes and in backup archives. It does not encrypt them itself: put the
+Docker data directory (`/var/lib/docker`, or wherever your volumes live) and the backup directory on an
+encrypted disk: LUKS on Linux, BitLocker on Windows, FileVault on macOS.
+
+Bodies are also written to the search index so Search can find text in them. Where bodies can hold
+personal data that nobody needs to search, turn that off per app under **App settings → Search**.
+Bodies are then still kept and shown in a request's details, but not indexed.
+
+## Credentials and secrets
+
+- **There are no default passwords.** The installers generate them, and `docker compose` refuses to
+  start while any `*_PASSWORD` is empty.
+- **Two separate credentials.** Apps send with an ingest key (`X-Api-Key`), stored hashed and shown
+  once. People sign in with email and password (stored as PBKDF2 hashes) or single sign-on and get an
+  httpOnly session cookie; scripts use a personal API token.
+- **Least-privilege search users.** The worker writes to Elasticsearch as `metriquee_writer`, the Query
+  API reads as `metriquee_reader`.
+- **Alert secrets** (Telegram bot token, webhook secret and headers) are encrypted in MongoDB with
+  `SECRETS_ENCRYPTION_KEY` (AES-256-GCM) and shown masked; admins can reveal them, and each reveal is
+  audited. Webhooks with a secret are signed: `X-Metriquee-Signature: sha256=<hmac>`.
+- **Masking happens in your app.** The SDK replaces passwords, tokens, card numbers and sensitive
+  headers with `***` before anything is sent. See [Privacy and limits](/docs/sdk/reliability/#privacy-and-limits).
+
+## Reporting a vulnerability
+
+See [Security policy](/docs/project/security/).

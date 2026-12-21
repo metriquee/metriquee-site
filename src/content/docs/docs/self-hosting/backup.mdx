@@ -1,0 +1,82 @@
+---
+title: Backup and restore
+description: Back up Metriquee without stopping it, restore an archive, and move to a new server.
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+`backup.sh` (Linux, macOS) and `backup.ps1` (Windows) sit next to `docker-compose.yml`; the installers
+download them. Run from that directory, they write `BACKUP_DIR/metriquee-<UTC date-time>.tar.gz`
+**without stopping anything**.
+
+| In the archive | What it is |
+|---|---|
+| `mongo.archive.gz` | A `mongodump` of the `logging` database: apps, keys, users, settings, alerts and all telemetry. |
+| `es-repo.tar` | The Elasticsearch snapshot repository with a new snapshot of the `log-events` data stream. Snapshots are incremental: each adds only what changed since the last. |
+| `env` | A copy of `.env`, with `SECRETS_ENCRYPTION_KEY`, without which stored alert channel secrets cannot be read. |
+| `manifest` | Metriquee version, time and snapshot name. |
+
+`BACKUP_KEEP` (default 7) archives and snapshots are kept; the next run deletes older ones.
+
+<Aside type="caution" title="The archive contains secrets">
+It is written readable by its owner only. Copy it to another machine or storage that only you can read.
+A backup kept only on the same disk does not survive that disk.
+</Aside>
+
+## Run it every night
+
+<Tabs syncKey="os">
+  <TabItem label="Linux / macOS">
+  `crontab -e`, at 02:30:
+
+  ```txt
+  30 2 * * * cd /opt/metriquee && ./backup.sh >> backups/backup.log 2>&1
+  ```
+  </TabItem>
+  <TabItem label="Windows">
+  Task Scheduler, from an administrator prompt:
+
+  ```powershell
+  schtasks /Create /TN "Metriquee backup" /SC DAILY /ST 02:30 /TR "powershell -NoProfile -ExecutionPolicy Bypass -File C:\metriquee\backup.ps1"
+  ```
+  </TabItem>
+</Tabs>
+
+## Restore
+
+Restore **replaces everything** with the archive's contents:
+
+<Tabs syncKey="os">
+  <TabItem label="Linux / macOS">
+  ```bash
+  ./restore.sh backups/metriquee-20261213-023000.tar.gz
+  ```
+  </TabItem>
+  <TabItem label="Windows">
+  ```powershell
+  .\restore.ps1 .\backups\metriquee-20261213-023000.tar.gz
+  ```
+  </TabItem>
+</Tabs>
+
+It shows the backup's version and time and asks before changing anything. Then it stops the Metriquee
+services (MongoDB and Elasticsearch keep running), replaces the `logging` database and the snapshot
+repository, restores `log-events` from the snapshot, and starts the stack again, waiting until every
+service is healthy.
+
+If the archived `.env` differs from the current one, it asks whether to take it over. The storage
+passwords (MongoDB, RabbitMQ, Elasticsearch) stay as they are on this machine, because they live in this
+machine's volumes; everything else, `SECRETS_ENCRYPTION_KEY` above all, comes from the backup. The
+previous file is kept as `.env.before-restore`. `--yes` (`-Yes` on Windows) answers yes to both
+questions.
+
+Restore onto the same `METRIQUEE_VERSION` the backup was taken with.
+
+## Move to a new server
+
+Install the same version on the new server, copy an archive over and run restore.
+
+## Test a restore
+
+After you set up backups, and then every few months, restore an archive on another machine or a
+throwaway VM. A backup that was never restored is a hope, not a backup.

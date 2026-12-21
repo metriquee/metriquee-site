@@ -1,0 +1,304 @@
+---
+import { Image } from 'astro:assets';
+import Landing from '../layouts/Landing.astro';
+import SiteHeader from '../components/landing/SiteHeader.astro';
+import SiteFooter from '../components/landing/SiteFooter.astro';
+import InstallCommand from '../components/landing/InstallCommand.astro';
+import Gallery from '../components/landing/Gallery.astro';
+import Icon from '../components/landing/Icon.astro';
+import { features, sizes } from '../data/landing';
+import { DOCS, REPO_SELF_HOSTED } from '../data/links';
+import overview from '../assets/screenshots/overview.png';
+
+const title = 'Metriquee: self-hosted application telemetry you actually own';
+const description =
+  'Requests, errors, logs, traces, metrics, uptime and alerts for your .NET apps, on your own servers. One Docker Compose stack, free and open source.';
+---
+
+<Landing title={title} description={description}>
+  <SiteHeader />
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="container hero__inner">
+        <p class="eyebrow">
+          <span class="dot" aria-hidden="true"></span> Free and open source · AGPL-3.0 · Self-hosted
+        </p>
+        <h1>Application telemetry you <span class="accent">actually own</span>.</h1>
+        <p class="lead">
+          Requests, errors, logs, traces, metrics, uptime and alerts for your .NET apps, on your own
+          servers. One <code>docker compose</code> stack, no SaaS, no per-seat pricing, no data leaving
+          your network.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn-primary" href={DOCS.quickStart}>Get started <Icon name="arrow" size={18} /></a>
+          <a class="btn" href={REPO_SELF_HOSTED}><Icon name="github" size={18} /> View on GitHub</a>
+        </div>
+        <InstallCommand id="hero-install" />
+        <p class="hero__note">
+          Docker with Compose is the only requirement. The installer asks a few questions, writes a
+          <code>.env</code> with generated passwords and starts the stack.
+        </p>
+      </div>
+      <div class="container hero__shot">
+        <div class="frame frame--hero">
+          <div class="frame__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <Image
+            src={overview}
+            alt="The Metriquee dashboard: an app's overview with requests, throughput, error rate, latency, CPU and memory charts"
+            widths={[720, 1200, 1800, 2400]}
+            sizes="(min-width: 1200px) 1140px, 94vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Three steps -->
+    <section class="section steps" aria-labelledby="steps-title">
+      <div class="container">
+        <p class="kicker">Five minutes to first data</p>
+        <h2 id="steps-title">Install the stack, register an app, add two lines.</h2>
+        <ol class="steps__list">
+          <li class="card step">
+            <span class="step__num" aria-hidden="true">1</span>
+            <h3>Run the installer</h3>
+            <p>
+              Prebuilt images for <code>amd64</code> and <code>arm64</code>. Nothing is compiled on your
+              server: no .NET SDK, no Node, no source checkout.
+            </p>
+            <p class="step__meta">Dashboard, API and ingest all on one port, <code>8380</code>.</p>
+          </li>
+          <li class="card step">
+            <span class="step__num" aria-hidden="true">2</span>
+            <h3>Register your app</h3>
+            <p>
+              Create the first account (it becomes the superadmin), then click <strong>Register app</strong> and
+              copy the connection string it shows once.
+            </p>
+            <pre class="code"><code><span class="tk-str">https://</span><span class="tk-var">&lt;ingest key&gt;</span><span class="tk-str">@metriquee.example.com/ingest</span></code></pre>
+          </li>
+          <li class="card step">
+            <span class="step__num" aria-hidden="true">3</span>
+            <h3>Add the SDK</h3>
+            <p><code>dotnet add package Metriquee.NetCore</code>, then in <code>Program.cs</code>:</p>
+            <pre class="code"><code>builder.Services.<span class="tk-fn">AddMetriquee</span>(opts =&gt;
+    opts.Sender.ConnectionString = <span class="tk-var">connectionString</span>);
+<span class="tk-com">// …</span>
+app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
+          </li>
+        </ol>
+        <p class="steps__more">
+          <a class="link-arrow" href={DOCS.quickStart}>Read the quick start <Icon name="arrow" size={16} /></a>
+          <a class="link-arrow" href={DOCS.otel}>Not .NET? Send spans with any OpenTelemetry SDK <Icon name="arrow" size={16} /></a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <p class="kicker">Everything in one place</p>
+        <h2 id="features-title">What you get out of the box</h2>
+        <p class="section__lead">
+          The pieces of a hosted APM tool, in one stack you run yourself. All of it is in the free,
+          open-source release; there is no paid tier.
+        </p>
+        <ul class="features">
+          {
+            features.map((f) => (
+              <li class="feature">
+                <span class="feature__icon">
+                  <Icon name={f.icon} size={22} />
+                </span>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- Tour -->
+    <section class="section section--soft" id="tour" aria-labelledby="tour-title">
+      <div class="container">
+        <p class="kicker">A look around</p>
+        <h2 id="tour-title">The dashboard your team signs into</h2>
+        <p class="section__lead">
+          Real screenshots of the current release, in the same design you see on this site. Light and
+          dark themes are both built in.
+        </p>
+        <Gallery />
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <p class="kicker">How it works</p>
+        <h2 id="how-title">A thin front door, the heavy work in the background</h2>
+        <p class="section__lead">
+          Your apps send batches to the ingest API, which checks the key, queues the batch and answers
+          <code>202</code> at once. A worker stores and indexes it. The dashboard reads it through the
+          Query API.
+        </p>
+        <div class="flow" role="img" aria-label="Write path: your apps send to the ingest API, which queues in RabbitMQ; the worker stores in MongoDB and Elasticsearch. Read path: your team uses the dashboard, which reads through the Query API from MongoDB and Elasticsearch.">
+          <div class="flow__lane">
+            <span class="flow__label">Write path</span>
+            <div class="flow__node flow__node--edge"><strong>Your apps</strong><span>.NET SDK or OpenTelemetry</span></div>
+            <span class="flow__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+            <div class="flow__node"><strong>Ingest API</strong><span>key check, enqueue, 202</span></div>
+            <span class="flow__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+            <div class="flow__node"><strong>RabbitMQ</strong><span>durable queue</span></div>
+            <span class="flow__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+            <div class="flow__node"><strong>Worker</strong><span>stores, indexes, alerts</span></div>
+            <span class="flow__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+            <div class="flow__node flow__node--store"><strong>MongoDB · Elasticsearch</strong><span>your volumes</span></div>
+          </div>
+          <div class="flow__lane">
+            <span class="flow__label">Read path</span>
+            <div class="flow__node flow__node--edge"><strong>Your team</strong><span>browser, session cookie</span></div>
+            <span class="flow__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+            <div class="flow__node"><strong>Dashboard</strong><span>React app behind nginx</span></div>
+            <span class="flow__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+            <div class="flow__node"><strong>Query API</strong><span>reads, never writes telemetry</span></div>
+            <span class="flow__arrow flow__arrow--long" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+            <div class="flow__node flow__node--store"><strong>MongoDB · Elasticsearch</strong><span>same stores</span></div>
+          </div>
+        </div>
+        <ul class="facts">
+          <li><Icon name="port" size={18} /><span><strong>One port.</strong> <code>/</code> dashboard, <code>/api</code> Query API, <code>/ingest</code> for your apps. Put Caddy, nginx or Traefik in front for HTTPS.</span></li>
+          <li><Icon name="box" size={18} /><span><strong>No object storage.</strong> Request and response bodies live in MongoDB next to the rest.</span></li>
+          <li><Icon name="metrics" size={18} /><span><strong>Never blocks your app.</strong> The SDK queues in memory, retries with backoff and pauses while the platform is down.</span></li>
+        </ul>
+        <p><a class="link-arrow" href={DOCS.howItWorks}>Architecture in detail <Icon name="arrow" size={16} /></a></p>
+      </div>
+    </section>
+
+    <!-- Privacy and security -->
+    <section class="section section--ink" aria-labelledby="own-title">
+      <div class="container">
+        <p class="kicker">Your data stays yours</p>
+        <h2 id="own-title">Built to run inside your network</h2>
+        <ul class="trust">
+          <li>
+            <Icon name="mask" size={22} />
+            <h3>Masked before it leaves your app</h3>
+            <p>Passwords, tokens, card numbers and <code>Authorization</code> headers become <code>***</code> inside your process, before anything is sent.</p>
+          </li>
+          <li>
+            <Icon name="key" size={22} />
+            <h3>Two separate credentials</h3>
+            <p>Apps send with an ingest key, stored hashed and shown once. People sign in with a password or single sign-on and get an httpOnly session.</p>
+          </li>
+          <li>
+            <Icon name="users" size={22} />
+            <h3>Roles and an audit log</h3>
+            <p>Viewer, admin and superadmin roles. Sign-ins, user changes, keys and retention changes are recorded for a year.</p>
+          </li>
+          <li>
+            <Icon name="lock" size={22} />
+            <h3>Secrets encrypted at rest</h3>
+            <p>Alert channel secrets are stored with AES-256-GCM and shown masked; webhooks are signed with HMAC.</p>
+          </li>
+          <li>
+            <Icon name="shield" size={22} />
+            <h3>No default passwords</h3>
+            <p>The installer generates every password. Storage ports stay on the internal Docker network.</p>
+          </li>
+          <li>
+            <Icon name="box" size={22} />
+            <h3>Verifiable images</h3>
+            <p>Every release image carries signed build provenance you can check with <code>gh attestation verify</code>.</p>
+          </li>
+        </ul>
+        <p><a class="link-arrow" href={DOCS.security}>Production security checklist <Icon name="arrow" size={16} /></a></p>
+      </div>
+    </section>
+
+    <!-- Sizing -->
+    <section class="section" aria-labelledby="size-title">
+      <div class="container">
+        <p class="kicker">What it runs on</p>
+        <h2 id="size-title">One server, sized to your traffic</h2>
+        <p class="section__lead">
+          Any 64-bit Linux with Docker. A 2 vCPU, 4 GB machine is enough to try it out; for production,
+          start here and grow memory and disk first.
+        </p>
+        <ul class="sizes">
+          {
+            sizes.map((s) => (
+              <li class="card size">
+                <h3>{s.name}</h3>
+                <p class="size__spec">{s.spec}</p>
+                <p>{s.fits}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <p><a class="link-arrow" href={DOCS.requirements}>Requirements, memory profiles and load test results <Icon name="arrow" size={16} /></a></p>
+      </div>
+    </section>
+
+    <!-- Open source CTA -->
+    <section class="section cta" aria-labelledby="cta-title">
+      <div class="container cta__inner">
+        <h2 id="cta-title">Free, open source, yours to run.</h2>
+        <p>
+          The platform is AGPL-3.0 and the .NET SDK is Apache-2.0, so adding the SDK to your app puts no
+          AGPL obligations on it. No paid tiers, no license keys.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn-primary" href={DOCS.quickStart}>Get started <Icon name="arrow" size={18} /></a>
+          <a class="btn" href={DOCS.intro}>Read the docs</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</Landing>
+
+<script>
+  // Accessible tabs (install command and the screenshot tour): click or arrow keys.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>(':scope > [role="tablist"] > [role="tab"]'));
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !on;
+      }
+      if (focus) tab.focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (e.key === 'Home') select(tabs[0], true);
+        else if (e.key === 'End') select(tabs[tabs.length - 1], true);
+        else if (step) select(tabs[(i + step + tabs.length) % tabs.length], true);
+        else return;
+        e.preventDefault();
+      });
+    });
+  }
+
+  // Copy buttons
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    button.addEventListener('click', async () => {
+      const text = button.parentElement?.querySelector('[data-copy-source]')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(text.trim());
+        button.dataset.copied = 'true';
+        setTimeout(() => delete button.dataset.copied, 1600);
+      } catch {
+        /* clipboard blocked: the command is still selectable */
+      }
+    });
+  }
+</script>

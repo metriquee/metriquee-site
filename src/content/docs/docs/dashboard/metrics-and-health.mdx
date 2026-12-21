@@ -1,0 +1,27 @@
+---
+title: Runtime metrics and health
+description: CPU, memory, GC and thread pool charts, and your app's health checks with their history.
+---
+
+## Runtime metrics
+
+Sampled by the SDK every 30 seconds by default (`Metrics.IntervalSeconds`):
+
+- **CPU** usage;
+- **memory**: working set and managed heap;
+- **GC collections** per minute, by generation (0, 1, 2);
+- **thread pool**: worker and completion port threads available;
+- **requests per second**.
+
+![The Runtime metrics page](../../../../assets/screenshots/metrics.png)
+
+*CPU* and *Memory* [alert rules](/docs/dashboard/alerts/) watch these.
+
+## Health
+
+Each of your [health checks](/docs/sdk/health-checks/) with its status, last run and message, the app's
+overall status (the worst of its checks), and the **status history** over the time range.
+
+![The Health page](../../../../assets/screenshots/health.png)
+
+A *Health degraded* alert rule tells you when the app's status gets worse.

@@ -1,0 +1,57 @@
+---
+title: SDK troubleshooting
+description: Fix common problems with the Metriquee .NET SDK, from nothing arriving to duplicate console lines.
+---
+
+### Nothing arrives in the dashboard
+
+1. Is the connection string set where the app reads it? Without one the SDK only writes to the console.
+2. Look for `Metriquee` lines in the app's console: `unreachable` means the app cannot reach the ingest
+   URL; `rejected the ingest key (401)` means the key is wrong or was deleted in the dashboard.
+3. From the app's machine or container, this should answer `200`:
+
+   ```bash
+   curl -i https://metriquee.example.com/ingest/health/ready
+   ```
+
+   Inside Docker, `localhost` is the container itself: use the host's address or the service name on the
+   shared network.
+4. Data is processed asynchronously. Give it a few seconds, and check **System status** in the dashboard.
+
+### The app stops at start with `Sender.ConnectionString is invalid`
+
+The value must look like `https://<ingest key>@host/ingest`. Copy it again from the dashboard; a key
+with special characters must stay exactly as shown.
+
+### Every console line appears twice, or in two formats
+
+Another console provider is still registered: another logging library, or
+`Console.ReplaceDefaultLogger = false`. Keep the default (`true`) or remove the other provider.
+
+### The console output is full of `[32m`-style codes
+
+The output is not a terminal (a file or a log collector). Set `NO_COLOR=1` or
+`opts.Console.Theme = ConsoleTheme.None`.
+
+### Some logs are missing on the Logs page
+
+Their level is below the app's rules on the **App settings** page, or they are `Metriquee.*` entries,
+which are never sent. Rules apply within 60 seconds. `Logging:LogLevel` in `appsettings.json` filters
+only the console, not what is sent.
+
+### My own spans do not show up
+
+Add the `ActivitySource` name to `Tracing.Sources` in the `AddMetriquee` lambda (not in
+`appsettings.json`), and check `Tracing.SampleRate`.
+
+### A request is missing
+
+Its path is in `Http.ExcludedPaths`, `Http.SampleRate` is below 1, or `BeforeSend` returned `false`
+for it.
+
+### A body shows `[body omitted: …]` or `[binary: …]`
+
+It was larger than 1 MB, was declared JSON but did not parse, or its content type is not in
+`Http.CapturedContentTypes`.
+
+For problems on the server side, see [Troubleshooting](/docs/self-hosting/troubleshooting/).

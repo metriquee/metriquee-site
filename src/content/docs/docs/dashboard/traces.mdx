@@ -1,0 +1,18 @@
+---
+title: Traces
+description: See one trace id end to end, as a span waterfall with its requests, exceptions and logs.
+---
+
+A trace page shows everything that shares one W3C trace id:
+
+- the **span waterfall**: each span with its duration and place in the call tree, across your services;
+- the **requests** and **exceptions** of the trace;
+- its **logs**.
+
+![A trace waterfall](../../../../assets/screenshots/trace.png)
+
+Open a trace from a request's details, an exception occurrence, a log entry, or by pasting the trace id
+into **Search by trace id** in the top bar.
+
+Spans come from the [.NET SDK's tracing](/docs/sdk/tracing/) or from any
+[OpenTelemetry SDK](/docs/sdk/opentelemetry/).

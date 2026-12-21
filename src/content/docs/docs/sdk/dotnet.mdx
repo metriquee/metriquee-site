@@ -1,0 +1,103 @@
+---
+title: .NET SDK
+description: Add Metriquee.NetCore to an ASP.NET Core app, set the connection string, and how the SDK sends telemetry.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+`Metriquee.NetCore` is the ASP.NET Core SDK for Metriquee (**.NET 10**, Apache-2.0). Two lines in
+`Program.cs` give you:
+
+- **Coloured console logs** for your app's own `ILogger` output, with one line per HTTP request.
+- **Telemetry in your Metriquee dashboard**: HTTP requests (with the route template, `/orders/{id}`),
+  exceptions, your logs, runtime metrics, health checks and OpenTelemetry traces.
+
+Sensitive values (passwords, tokens, card numbers, `Authorization` headers…) are masked inside your
+app, before anything is written or sent.
+
+## Set it up
+
+<Steps>
+
+1. **Install the package.** It targets `net10.0`.
+
+   ```bash
+   dotnet add package Metriquee.NetCore
+   ```
+
+2. **Register it and add the middleware.**
+
+   ```csharp title="Program.cs"
+   using Metriquee.NetCore.Extensions;
+
+   var builder = WebApplication.CreateBuilder(args);
+
+   builder.Services.AddMetriquee(opts =>
+   {
+       opts.Sender.ConnectionString = builder.Configuration["Metriquee:Sender:ConnectionString"] ?? "";
+   });
+
+   var app = builder.Build();
+
+   app.UseExceptionHandler("/error"); // if you have one: before UseMetriquee
+   app.UseMetriquee();                // early, before auth, routing and your endpoints
+
+   app.MapGet("/", () => "Hello");
+   app.Run();
+   ```
+
+   `UseMetriquee` goes after `UseExceptionHandler` or `UseDeveloperExceptionPage` and before everything
+   else, so it sees every request and every unhandled exception before a handler turns it into a
+   response.
+
+3. **Set the connection string.** In the dashboard, **Register app** shows it once:
+   `https://<ingest key>@metriquee.example.com/ingest`. Keep it out of source control: use an
+   environment variable, user secrets or your secret store.
+
+   ```bash
+   # environment variable (double underscore = section separator)
+   export Metriquee__Sender__ConnectionString="https://mq_live_abc123@metriquee.example.com/ingest"
+   ```
+
+4. **Run the app.** The console shows coloured lines at once, and the app's **Overview** page in the
+   dashboard fills within a few seconds.
+
+</Steps>
+
+<Aside>
+Without a connection string the console logs still work and nothing leaves the app.
+</Aside>
+
+## Two flows
+
+```
+                ┌─────────────────────────── your app ───────────────────────────┐
+ HTTP request → │ UseMetriquee ─ request, exception ─┐                           │
+                │ IMetriquee   ─ handled exception ──┤                           │
+                │ metrics, health (background) ──────┼─► queue ─► sender ────────┼─► Metriquee ingest
+                │ OpenTelemetry spans ───────────────┼──────────► OTLP exporter ─┼─► (/ingest, /ingest/v1/traces)
+                │                                    │                           │
+                │ ILogger entries ───────────────────┴─► platform (level rules) ─┤
+                │                 └──────────────────────► coloured console ─────┼─► stdout
+                └────────────────────────────────────────────────────────────────┘
+```
+
+1. **Telemetry to the platform.** HTTP requests, exceptions, metrics, health, traces and your `ILogger`
+   entries go to Metriquee in gzip-compressed batches, **only when `Sender.ConnectionString` is set**.
+   Nothing else turns it on.
+2. **Console.** Every `ILogger` entry goes to a coloured, one-line-per-entry console, with or without a
+   connection string. By default it replaces the host's own console, debug and event log providers, so
+   you do not get each line twice.
+
+The two flows filter separately: the console uses the standard `Logging:LogLevel` settings, the
+platform uses the [levels set per app in the dashboard](/docs/sdk/logs/).
+
+## What's next
+
+- [Console logs](/docs/sdk/console-logs/) and [logs on the platform](/docs/sdk/logs/)
+- [Users, tags and handled exceptions](/docs/sdk/capture/)
+- [Distributed tracing](/docs/sdk/tracing/) and [health checks](/docs/sdk/health-checks/)
+- [Every setting](/docs/sdk/settings/)
+- [What happens when the platform is down](/docs/sdk/reliability/)
+- The package on [NuGet](https://www.nuget.org/packages/Metriquee.NetCore) and its source on
+  [GitHub](https://github.com/metriquee/metriquee-netcore)

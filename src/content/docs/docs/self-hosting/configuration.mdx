@@ -1,0 +1,103 @@
+---
+title: Configuration
+description: Every setting in Metriquee's .env file, and how to override the services' own settings.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+All of a Metriquee install is configured in one `.env` file next to `docker-compose.yml`. The
+installer writes it; for a manual install, start from
+[`.env.example`](https://github.com/metriquee/metriquee-self-hosted/blob/main/infrastructure/.env.example).
+After a change, run `docker compose up -d` to apply it.
+
+<Aside type="caution">
+`.env` holds every storage password and `SECRETS_ENCRYPTION_KEY`. Keep it readable by its owner only
+(`chmod 600 .env`), never commit it, and keep a copy outside the server. See the
+[security checklist](/docs/self-hosting/security-checklist/).
+</Aside>
+
+## Release
+
+| Setting | Default | What it does |
+|---|---|---|
+| `METRIQUEE_VERSION` | the installer's release | Which release to run; the four images are pulled at this tag. Pin an exact version: it makes the install reproducible and rollback a one-line edit. `latest` moves under you on the next `docker compose pull`. |
+| `METRIQUEE_IMAGE_NAMESPACE` | `ghcr.io/metriquee` | Registry namespace of the images, e.g. an internal mirror. |
+
+## Credentials
+
+Every password is empty in `.env.example` and `docker compose` refuses to start until each one is set.
+Keep passwords URL-safe (letters and digits): the MongoDB password goes into a connection URI, where
+`@ : / # ?` break it.
+
+| Setting | What it is |
+|---|---|
+| `MONGO_USER`, `MONGO_PASSWORD` | MongoDB root account, used by the three services. |
+| `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | RabbitMQ account. |
+| `ELASTIC_PASSWORD` | Password of Elasticsearch's built-in `elastic` superuser. |
+| `ES_WRITER_PASSWORD`, `ES_READER_PASSWORD` | Least-privilege Elasticsearch users: the worker writes as `metriquee_writer`, the Query API reads as `metriquee_reader`. |
+| `SECRETS_ENCRYPTION_KEY` | 64 hex characters (`openssl rand -hex 32`). Encrypts stored secrets (alert bot tokens, webhook secrets and headers, the single sign-on client secret) with AES-256-GCM. Keep it with your backups: without it the stored secrets cannot be read, and changing it means entering every channel secret again. |
+
+## Memory
+
+Container memory limits. The installer writes one [profile](/docs/self-hosting/requirements/#memory-profiles);
+these are the medium values.
+
+| Setting | Medium | What it limits |
+|---|---|---|
+| `ES_HEAP` | `1g` | Elasticsearch heap, at most half of `ES_MEM_LIMIT` |
+| `ES_MEM_LIMIT` | `2g` | Elasticsearch container |
+| `MONGO_CACHE_GB` | `1` | MongoDB cache, about half of `MONGO_MEM_LIMIT` or less |
+| `MONGO_MEM_LIMIT` | `2g` | MongoDB container |
+| `RABBITMQ_MEM_LIMIT` | `512m` | RabbitMQ container |
+| `RABBITMQ_WATERMARK` | `300MiB` | RabbitMQ stops taking messages here (ingest answers `503`); keep it near 60% of its limit |
+| `INGEST_MEM_LIMIT` | `384m` | Ingest API |
+| `WORKER_MEM_LIMIT` | `768m` | Each worker replica |
+| `QUERY_MEM_LIMIT` | `768m` | Query API |
+| `DASHBOARD_MEM_LIMIT` | `64m` | Dashboard nginx |
+
+## Addresses and proxies
+
+| Setting | Default | What it does |
+|---|---|---|
+| `METRIQUEE_PORT` | `8380` | The one published port: dashboard at `/`, Query API at `/api`, ingest at `/ingest`. Bind it to loopback behind a proxy on the same server: `127.0.0.1:8380`. |
+| `INGEST_BASE_URL` | unset | The ingest URL put into connection strings. **Leave it unset** normally: it is then the address you opened the dashboard on plus `/ingest`. Set it only when apps must reach ingest at a different address. |
+| `TRUSTED_PROXIES` | unset | IPs or CIDRs, comma-separated, of a reverse proxy on *another machine*. `X-Forwarded-*` headers are otherwise believed only from the stack's own Docker network. See [HTTPS](/docs/self-hosting/https/#trusted-proxies). |
+
+## Limits, backups and workers
+
+| Setting | Default | What it does |
+|---|---|---|
+| `INGEST_RATE_LIMIT_PER_SECOND` | `100` | Requests per second one ingest key may send (one request is one batch). Above it the ingest API answers `429` with `Retry-After`, and the SDK waits. |
+| `BACKUP_DIR` | `./backups` | Where [backup](/docs/self-hosting/backup/) archives are written. |
+| `BACKUP_KEEP` | `7` | How many archives and Elasticsearch snapshots are kept. |
+| `WORKER_CONCURRENCY` | `0` | Batches one worker processes in parallel; `0` means one per CPU core. See [Scaling](/docs/self-hosting/scaling/). |
+| `LOG_FORMAT` | `text` | Format of the services' own console logs: `text`, or `json` (one object per line) for a log shipper such as Loki, Fluent Bit or Vector. |
+
+## Development tools
+
+Used only by `docker-compose.dev.yml`. In production these services publish no port at all.
+
+| Setting | Default |
+|---|---|
+| `INGEST_API_PORT`, `QUERY_API_PORT` | `5000`, `5001` |
+| `ELASTIC_HTTP_PORT`, `ELASTIC_TRANSPORT_PORT` | `9200`, `9300` |
+| `RABBITMQ_AMQP_PORT`, `RABBITMQ_MGMT_PORT` | `5672`, `15672` |
+| `MONGO_PORT` | `27017` |
+| `KIBANA_PORT`, `KIBANA_PASSWORD` | `5601`, empty |
+| `MONGO_EXPRESS_PORT`, `MONGO_EXPRESS_USER`, `MONGO_EXPRESS_PASSWORD` | `8081`, `admin`, empty |
+| `NPM_ADMIN_PORT`, `NPM_HTTP_PORT`, `NPM_HTTPS_PORT` | `81`, `8090`, `443` (Nginx Proxy Manager) |
+
+## Service settings
+
+Each service's own settings can be overridden with environment variables in the `environment:` block of
+a `docker-compose.override.yml`, written `Section__Key` (and `Section__Key__0` for list items). The
+committed `appsettings.json` files hold no credentials.
+
+| Setting | Service | Default | What it does |
+|---|---|---|---|
+| `OperatorAuth__IdleTimeoutHours` | query-api | `24` | A session ends after this many hours without use. |
+| `OperatorAuth__MaxLifetimeHours` | query-api | `168` | A session ends after this many hours at most. |
+| `OperatorAuth__AllowRegistration` | query-api | `false` | `true` keeps self-registration open after the first account. |
+| `Alerting__EvaluationIntervalSeconds` | worker-service | `60` | How often threshold alert rules are evaluated. |
+
+Settings for Metriquee's own monitoring are listed under [Monitoring](/docs/self-hosting/monitoring/#settings).

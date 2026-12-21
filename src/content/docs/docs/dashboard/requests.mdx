@@ -1,0 +1,42 @@
+---
+title: HTTP requests and endpoints
+description: Find any request, open its full details with headers and bodies, and compare routes by throughput, errors and latency.
+---
+
+## HTTP requests
+
+Every HTTP call your app handled, with method, path, status, duration and trace id.
+
+![The HTTP requests page](../../../../assets/screenshots/requests.png)
+
+Filter by:
+
+- **path**, **method** and **status class** (2xx, 3xx, 4xx, 5xx);
+- **slow requests** only;
+- **user**: the id or email your app set with [`SetUser`](/docs/sdk/capture/);
+- **tag**, written `key:value`, from [`SetTag`](/docs/sdk/capture/).
+
+**Export** downloads the list with its current filters as CSV or JSON, up to 100,000 rows.
+
+## Request details
+
+Open any row for its details: timing, tags, the user, headers, request and response bodies, and a link
+to the exception it threw and to its trace.
+
+![The request detail drawer](../../../../assets/screenshots/request-detail.png)
+
+- Sensitive headers and fields were masked inside your app before they were sent: they show as `***`
+  (see the `Cookie` header above).
+- Bodies are recorded only when [turned on in the SDK](/docs/sdk/settings/#http). Next to a body the
+  drawer shows whether it is `full`, `truncated`, `binary`, `too_large` or `unmaskable`, and the real
+  request and response size.
+
+## Endpoints
+
+Per-route performance, by route template (`/orders/{id}`, not every id on its own): throughput, error
+rate and p50, p95 and p99 latency. Click a route to see its requests.
+
+![The Endpoints page](../../../../assets/screenshots/endpoints.png)
+
+When the SDK [samples requests](/docs/sdk/capture/#sample-requests), each sent request counts for
+1 / rate, so totals and rates stay right.

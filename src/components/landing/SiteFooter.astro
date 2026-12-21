@@ -1,0 +1,49 @@
+---
+import Logo from './Logo.astro';
+import { DOCS, GITHUB_ORG, NUGET, RELEASES, REPO_SDK, REPO_SELF_HOSTED } from '../../data/links';
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <a class="brand" href="/" aria-label="Metriquee home">
+        <Logo size={26} />
+        <span class="brand__name">Metriquee</span>
+      </a>
+      <p>Self-hosted application telemetry. Free and open source.</p>
+    </div>
+    <nav aria-label="Documentation">
+      <h2>Docs</h2>
+      <ul>
+        <li><a href={DOCS.quickStart}>Quick start</a></li>
+        <li><a href={DOCS.install}>Install</a></li>
+        <li><a href={DOCS.configuration}>Configuration</a></li>
+        <li><a href={DOCS.sdk}>.NET SDK</a></li>
+        <li><a href={DOCS.otel}>OpenTelemetry</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Run it">
+      <h2>Run it</h2>
+      <ul>
+        <li><a href={DOCS.requirements}>Server requirements</a></li>
+        <li><a href={DOCS.https}>HTTPS</a></li>
+        <li><a href={DOCS.security}>Security checklist</a></li>
+        <li><a href={DOCS.howItWorks}>How it works</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Project">
+      <h2>Project</h2>
+      <ul>
+        <li><a href={GITHUB_ORG}>GitHub</a></li>
+        <li><a href={REPO_SELF_HOSTED}>Platform repository</a></li>
+        <li><a href={REPO_SDK}>.NET SDK repository</a></li>
+        <li><a href={NUGET}>NuGet package</a></li>
+        <li><a href={RELEASES}>Releases</a></li>
+        <li><a href={DOCS.license}>License</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container site-footer__legal">
+    <p>Platform under AGPL-3.0, .NET SDK under Apache-2.0. No paid plans.</p>
+  </div>
+</footer>

@@ -1,0 +1,73 @@
+---
+title: Users, tags and handled exceptions
+description: Use IMetriquee to attach the user and tags to a request, capture handled exceptions, change or drop events, and sample requests.
+---
+
+Inject `IMetriquee` wherever you need it:
+
+```csharp
+using Metriquee.NetCore.Abstractions;
+
+app.MapPost("/orders", async (OrderRequest req, IMetriquee metriquee, ClaimsPrincipal user) =>
+{
+    // Sent with this request's HTTP event and with any of its exceptions.
+    metriquee.SetUser(new MetriqueeUser(user.FindFirstValue("sub"), user.FindFirstValue("email")));
+    metriquee.SetTag("tenant", req.Tenant);
+
+    try
+    {
+        await payments.ChargeAsync(req);
+    }
+    catch (PaymentDeclinedException ex)
+    {
+        // A handled exception: shown on the Exceptions page, marked "handled".
+        metriquee.CaptureException(ex, new Dictionary<string, string> { ["provider"] = "stripe" });
+        return Results.UnprocessableEntity();
+    }
+
+    return Results.Ok();
+});
+```
+
+- `SetUser` and `SetTag` apply to the current request only; outside a request they do nothing.
+  `MetriqueeUser` takes an id, and optionally an email and a name.
+- `CaptureException` also works outside a request, for example in background jobs. An exception
+  captured and then rethrown is sent once.
+- Limits: 50 tags per event, keys up to 64 characters, values up to 200 (longer values are cut).
+
+## Change or drop events
+
+`BeforeSend` sees every HTTP and exception event before it is queued. Change it, or return `false` to
+drop it. If it throws, the event is sent unchanged and a warning is logged.
+
+```csharp
+builder.Services.AddMetriquee(opts =>
+{
+    opts.BeforeSend = evt =>
+    {
+        if (evt.Path?.StartsWith("/internal") == true) return false;
+        evt.Headers?.Remove("X-Customer-Id");
+        return true;
+    };
+});
+```
+
+## Sample requests
+
+On a busy app you can send only a share of the requests:
+
+```csharp
+builder.Services.AddMetriquee(opts =>
+{
+    // Send a quarter of the requests; 5xx responses and requests with an exception are always sent.
+    opts.Http.SampleRate = 0.25;
+});
+```
+
+The dashboard counts each sent request as 1 / 0.25 = 4, so totals and rates stay right.
+
+## Environment, release and host
+
+Every batch carries an environment, a release and a host, so the dashboard can filter by them. Left
+blank they fill themselves; set the release per deploy (a CI build number or git tag) to track releases.
+See [Resource tags](/docs/sdk/settings/#resource-tags).

@@ -1,0 +1,128 @@
+---
+title: Monitoring Metriquee
+description: System status, alerts about Metriquee itself, Prometheus metrics, platform logs and the audit log.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## System status
+
+Superadmins see the whole stack on **System status** (`/system`), refreshed every 15 seconds, and a red
+bar on every dashboard page while something is down.
+
+![The System status page](../../../../assets/screenshots/system-status.png)
+
+- **Services**: ingest API, Query API, every worker replica and the dashboard, each operational,
+  degraded (a readiness check fails) or down, with version, uptime, CPU, memory, response time and, for
+  workers, when each last stored a batch. *Logs* opens System logs for that service.
+- **MongoDB** (ping, version, data size, connections), **Elasticsearch** (cluster colour, data disk,
+  index count and size) and **RabbitMQ** (messages and consumers per queue, and dead letters with
+  *Send back for processing* buttons).
+- **Background tasks**: when each scheduled task and job type last ran, and whether it succeeded.
+- **Host server**: CPU, memory, root disk, load and uptime, with 24-hour charts. Disk at 80% turns
+  yellow, at 90% red.
+
+All checks run in parallel (2 seconds each at most) and the result is kept 10 seconds, so the page adds
+no load however many people have it open.
+
+**Host metrics** come from the host's `/proc` and root file system, mounted read-only into the worker
+(`/proc:/host/proc:ro` and `/:/host/root:ro` in `docker-compose.yml`). No Docker socket is mounted.
+Remove the two mounts to turn this off; the page then says it has no host data. On Docker Desktop the
+"host" is Docker's Linux VM, not your computer.
+
+## Alerts about Metriquee itself
+
+On **Alerts**, add a rule with the condition **Metriquee down or host disk full** and pick its channels.
+It fires when a service, MongoDB, Elasticsearch or RabbitMQ has been down for more than 2 minutes, or the
+host disk passes 90%, and sends a recovery message when it is back.
+
+<Aside type="caution">
+With every worker down no alert can be sent. Watch the dashboard URL from outside too, with an uptime
+check from another system.
+</Aside>
+
+### Settings
+
+The defaults match `docker-compose.yml`; change them only if you renamed services.
+
+| Setting (service) | Default | What |
+|---|---|---|
+| `SystemStatus__IngestHost` (query-api) | `ingest-api` | Ingest API host |
+| `SystemStatus__WorkerHost` (query-api) | `worker-service` | Resolves to every worker replica |
+| `SystemStatus__DashboardUrl` (query-api) | `http://metriquee-dashboard:8080/` | Dashboard nginx |
+| `PlatformMonitor__StatusUrl` (worker) | `http://query-api:9090/status/system` | Where the worker reads System status |
+| `PlatformMonitor__GraceSeconds` (worker) | `120` | How long a component is down before it alerts |
+| `Host__ProcPath`, `Host__RootPath` (worker) | `/host/proc`, `/host/root` | Where the host mounts are |
+
+## Metrics for Prometheus
+
+The ingest API, the Query API and each worker serve OpenTelemetry metrics in Prometheus format at
+`/metrics` on port **9090**. That port is internal: no host port publishes it and nginx never routes to
+it. A Prometheus on the stack's network scrapes it:
+
+```yaml title="docker-compose.override.yml"
+services:
+  prometheus:
+    image: prom/prometheus
+    networks: [metriquee-net]
+    configs: [{ source: prometheus, target: /etc/prometheus/prometheus.yml }]
+configs:
+  prometheus:
+    content: |
+      scrape_configs:
+        - job_name: metriquee
+          dns_sd_configs:   # every worker replica too
+            - names: [ingest-api, query-api, worker-service]
+              type: A
+              port: 9090
+```
+
+| Metric | Service | What |
+|---|---|---|
+| `http_server_request_duration_seconds` | all | Request count and latency by route and status |
+| `aspnetcore_rate_limiting_requests_total` | ingest | Requests let through or refused (`429`) by the per-key limit |
+| `metriquee_ingest_batches_total{outcome}` | ingest | `accepted`, or `broker_unavailable` (`503`) |
+| `metriquee_ingest_events_total{kind}` | ingest | Events in accepted batches |
+| `metriquee_worker_batches_total{outcome}` | worker | `stored`, `failed` (requeued), `dead_lettered`, `skipped` (app deleted) |
+| `metriquee_worker_events_total{kind}` | worker | Events stored |
+| `metriquee_worker_batch_duration_seconds` | worker | Time to store a batch |
+| `metriquee_worker_batch_lag_seconds` | worker | From ingest accepting a batch to it being stored |
+| `metriquee_worker_mongo_write_duration_seconds{collection}` | worker | Each MongoDB insert |
+| `metriquee_worker_search_write_duration_seconds` | worker | Each Elasticsearch bulk request |
+| `metriquee_worker_queue_messages{queue}` | worker | Messages waiting in each work and dead-letter queue |
+| `metriquee_worker_sdk_dropped_events_total` | worker | Events app SDKs dropped while the platform was unreachable |
+| `metriquee_worker_search_rejected_total` | worker | Search documents Elasticsearch refused for good |
+
+.NET runtime metrics (`dotnet_*`) and Kestrel connection metrics come with them.
+
+## Platform logs
+
+The three services write their own logs to the console (`docker compose logs`). `LOG_FORMAT` in `.env`
+picks `text` (default) or `json`, one object per line for a log shipper.
+
+The same entries also go to MongoDB, kept **7 days**, and superadmins read them on **System logs**
+(`/system/logs`): filter by service, minimum level, time range and text, turn on *Live* to refresh every
+5 seconds, and open an entry for its full exception. Each entry names its container, so the replicas of
+a scaled worker can be told apart.
+
+![The System logs page](../../../../assets/screenshots/system-logs.png)
+
+Levels follow the usual .NET logging settings: `Information` and up by default. To store a different
+level than the console shows, set it for this sink only in the service's `environment:`, for example
+`Logging__SystemLogs__LogLevel__Default: Warning`. Writing never blocks a request; if MongoDB is down,
+up to 10,000 entries wait in memory and the oldest are dropped first.
+
+## Audit log
+
+Superadmins see **Audit log** (`/system/audit`): sign-ins (failed ones too, with the reason and IP),
+account and role changes, apps, API keys, retention changes and alert channel secret reveals, kept
+**one year**. Filter by period, action group and the person's email.
+
+![The Audit log page](../../../../assets/screenshots/audit-log.png)
+
+## Restarts
+
+Every long-running service has `restart: unless-stopped`, so the stack comes back after a crash or a
+host reboot on its own, while a container you stopped on purpose stays stopped. The one-shot
+`elasticsearch-init` and `kibana-init` containers have no restart policy on purpose; on a reboot they
+do not run again, because the users they created already live in the data volumes.

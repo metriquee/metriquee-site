@@ -1,0 +1,52 @@
+---
+title: Finding your way
+description: The dashboard's layout, the filters at the top of every page, and the app's Overview page.
+---
+
+The dashboard has two parts in its sidebar: **Observe**, the pages about one app's telemetry, and
+**Manage**, the pages that set things up. The top bar holds the filters every Observe page shares.
+
+![An app's Overview page](../../../../assets/screenshots/overview.png)
+
+## The top bar
+
+- **App picker**: the app you are looking at. Every Observe page shows one app.
+- **Time range**: 15 minutes, 1 hour, 6 hours, 24 hours or 7 days.
+- **Environment** and **Release**: filter everything by the `environment` and `release` your apps send
+  (see [resource tags](/docs/sdk/settings/#resource-tags)). Compare a new release with the last one in
+  two clicks.
+- **Live**: refreshes the page as new data arrives.
+- **Search by trace id**: jumps straight to a [trace](/docs/dashboard/traces/).
+- **Theme**: light or dark.
+
+## Overview
+
+The first page of an app, for a quick look at how it is doing:
+
+- **Requests**, **throughput** (requests per second, with the peak), **5xx error rate** (and the 4xx
+  rate) and **p95 latency** (and p99), each with a small chart.
+- **Requests over time** and the count per **status class** (1xx to 5xx).
+- **Latency** (p50, p95, p99), **CPU** and **memory** over time.
+- **Recent exceptions**, linking to their issues.
+- The app's **health** status, and how long ago it was last seen.
+
+When the SDK had to drop events because the platform could not be reached, the Overview says how many.
+
+## The pages
+
+| Observe | |
+|---|---|
+| [HTTP requests and endpoints](/docs/dashboard/requests/) | Every request, its details, and per-route performance |
+| [Exceptions](/docs/dashboard/errors/) | Grouped issues and their workflow |
+| [Logs and search](/docs/dashboard/logs-and-search/) | Your `ILogger` entries, and full-text search |
+| [Traces](/docs/dashboard/traces/) | One trace id end to end |
+| [Runtime metrics and health](/docs/dashboard/metrics-and-health/) | CPU, memory, GC, thread pool; your health checks |
+| [Uptime and SLOs](/docs/dashboard/uptime-and-slos/) | URL checks and service level objectives |
+| [Alerts](/docs/dashboard/alerts/) | Channels, rules and the alert history |
+
+| Manage | |
+|---|---|
+| [Apps and API keys](/docs/dashboard/apps-and-keys/) | Register apps and manage their ingest keys |
+| [Users and access](/docs/dashboard/users-and-access/) | Roles, invites, single sign-on, API tokens |
+| [Settings](/docs/dashboard/settings/) | Retention, storage, log levels, failed messages |
+| [System status, logs and audit log](/docs/self-hosting/monitoring/) | Metriquee watching itself (superadmins) |

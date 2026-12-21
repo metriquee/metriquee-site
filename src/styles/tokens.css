@@ -1,0 +1,143 @@
+/* Metriquee design tokens, copied from metriquee/DESIGN.md (the dashboard's front/src/index.css).
+   Light is the default; `data-theme="dark"` on <html> switches to the dark theme. Starlight sets
+   that attribute, and the landing page uses the same `starlight-theme` storage key, so the choice is
+   shared across the whole site. */
+
+:root {
+  /* Base palette */
+  --mq-primary: #0064e0;
+  --mq-primary-deep: #0457cb;
+  --mq-primary-soft: #0091ff;
+  --mq-on-primary: #ffffff;
+  --mq-ink-button: #000000;
+  --mq-on-ink-button: #ffffff;
+  --mq-focus: #1876f2;
+  --mq-canvas: #ffffff;
+  --mq-surface-soft: #f1f4f7;
+  --mq-ink-deep: #0a1317;
+  --mq-ink: #1c1e21;
+  --mq-charcoal: #444950;
+  --mq-slate: #4b4c4f;
+  --mq-steel: #5d6c7b;
+  --mq-stone: #8595a4;
+  --mq-hairline: #ced0d4;
+  --mq-hairline-soft: #dee3e9;
+  --mq-disabled-text: #bcc0c4;
+
+  /* Semantic tokens */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1f4f7;
+  --surface-3: #e8edf2;
+  --border: #dee3e9;
+  --border-2: #ced0d4;
+  --text: #0a1317;
+  --text-2: #4b4c4f;
+  --text-3: #5d6c7b;
+  --accent: #0064e0;
+  --accent-2: #0457cb;
+  --accent-soft: rgba(0, 145, 255, 0.15);
+
+  /* Status */
+  --ok: #31a24c;
+  --ok-soft: rgba(49, 162, 76, 0.12);
+  --ok-text: #1e7b35;
+  --info: #1876f2;
+  --info-soft: rgba(24, 118, 242, 0.1);
+  --info-text: #1460c8;
+  --warn: #f7b928;
+  --warn-soft: rgba(247, 185, 40, 0.18);
+  --warn-text: #8a5a00;
+  --err: #e41e3f;
+  --err-soft: rgba(228, 30, 63, 0.1);
+  --err-text: #c4122f;
+
+  /* Typography */
+  --font-sans: 'Montserrat', Helvetica, Arial, 'Noto Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-h1: 36px;
+  --fs-h2: 28px;
+  --fs-h3: 24px;
+  --fs-subtitle: 18px;
+  --fs-body: 16px;
+  --fs-sm: 14px;
+  --fs-caption: 12px;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+  --ls-body: -0.16px;
+  --ls-sm: -0.14px;
+
+  /* Spacing */
+  --sp-xxs: 4px;
+  --sp-xs: 8px;
+  --sp-sm: 10px;
+  --sp-md: 12px;
+  --sp-base: 16px;
+  --sp-lg: 20px;
+  --sp-xl: 24px;
+  --sp-xxl: 32px;
+  --sp-xxxl: 40px;
+
+  /* Shape and elevation */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 16px;
+  --r-xxl: 24px;
+  --r-xxxl: 32px;
+  --r-full: 100px;
+  --r-circle: 9999px;
+  --elev-2: rgba(20, 22, 26, 0.3) 0 1px 4px 0;
+  --shadow: rgba(20, 22, 26, 0.24) 0 8px 28px 0;
+}
+
+:root[data-theme='dark'] {
+  --mq-primary: #2b82f0;
+  --mq-primary-deep: #0064e0;
+  --mq-primary-soft: #6cb2ff;
+  --mq-ink-button: #ffffff;
+  --mq-on-ink-button: #0a1317;
+  --mq-focus: #4a95f5;
+  --mq-canvas: #0a1317;
+  --mq-surface-soft: #1b262c;
+  --mq-ink-deep: #f5f8fa;
+  --mq-ink: #e4e9ee;
+  --mq-charcoal: #c2cbd3;
+  --mq-slate: #aab5be;
+  --mq-steel: #8fa0ad;
+  --mq-stone: #6d7f8d;
+  --mq-hairline: rgba(222, 227, 233, 0.22);
+  --mq-hairline-soft: rgba(222, 227, 233, 0.12);
+  --mq-disabled-text: #55646f;
+
+  --bg: #0a1317;
+  --surface: #131c21;
+  --surface-2: #1b262c;
+  --surface-3: #243138;
+  --border: #1f2b32;
+  --border-2: #2d3b44;
+  --text: #f5f8fa;
+  --text-2: #aab5be;
+  --text-3: #8fa0ad;
+  --accent: #2b82f0;
+  --accent-2: #6cb2ff;
+  --accent-soft: rgba(43, 130, 240, 0.18);
+
+  --ok: #42c463;
+  --ok-soft: rgba(66, 196, 99, 0.15);
+  --ok-text: #42c463;
+  --info: #4a95f5;
+  --info-soft: rgba(74, 149, 245, 0.15);
+  --info-text: #4a95f5;
+  --warn: #ffcb4d;
+  --warn-soft: rgba(255, 203, 77, 0.16);
+  --warn-text: #ffcb4d;
+  --err: #ff5c78;
+  --err-soft: rgba(255, 92, 120, 0.15);
+  --err-text: #ff5c78;
+
+  --shadow: rgba(0, 0, 0, 0.55) 0 8px 28px 0;
+}
