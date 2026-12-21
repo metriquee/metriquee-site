@@ -41,3 +41,7 @@ site.
 - Screenshots come from `metriquee-self-hosted/docs/screenshots` (`npm run capture` there).
 
 `npm run check:links` (after a build) fails on any broken internal link or `#anchor`.
+
+## Deploy
+
+Live at <https://metriquee.neotegro.az>, on Coolify. The `Dockerfile` builds the site (with `SITE_URL` set) and serves `dist/` with nginx (`deploy/nginx.conf`). Coolify pulls `main` with a read-only deploy key and redeploys on every push to `main` through a GitHub webhook.
