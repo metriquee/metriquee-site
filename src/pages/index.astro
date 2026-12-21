@@ -58,19 +58,12 @@ const description =
           <li class="card step">
             <span class="step__num" aria-hidden="true">1</span>
             <h3>Run the installer</h3>
-            <p>
-              Prebuilt images for <code>amd64</code> and <code>arm64</code>. Nothing is compiled on your
-              server: no .NET SDK, no Node, no source checkout.
-            </p>
-            <p class="step__meta">Dashboard, API and ingest all on one port, <code>8380</code>.</p>
+            <p>Prebuilt images for <code>amd64</code> and <code>arm64</code>. Nothing to compile.</p>
           </li>
           <li class="card step">
             <span class="step__num" aria-hidden="true">2</span>
             <h3>Register your app</h3>
-            <p>
-              Create the first account (it becomes the superadmin), then click <strong>Register app</strong> and
-              copy the connection string it shows once.
-            </p>
+            <p>Click <strong>Register app</strong> and copy the connection string.</p>
             <pre class="code"><code><span class="tk-str">https://</span><span class="tk-var">&lt;ingest key&gt;</span><span class="tk-str">@metriquee.example.com/ingest</span></code></pre>
           </li>
           <li class="card step">
@@ -95,10 +88,6 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
       <div class="container">
         <p class="kicker">And the rest</p>
         <h2 id="features-title">Everything else that comes in the box</h2>
-        <p class="section__lead">
-          The pieces of a hosted APM tool, in one stack you run yourself. All of it is in the free,
-          open-source release; there is no paid tier.
-        </p>
         <ul class="features">
           {
             features.map((f) => (
@@ -121,9 +110,7 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
         <p class="kicker">How it works</p>
         <h2 id="how-title">A thin front door, the heavy work in the background</h2>
         <p class="section__lead">
-          Your apps send batches to the ingest API, which checks the key, queues the batch and answers
-          <code>202</code> at once. A worker stores and indexes it. The dashboard reads it through the
-          Query API.
+          Ingest answers at once and queues; a worker stores and indexes in the background.
         </p>
         <div class="flow" role="img" aria-label="Write path: your apps send to the ingest API, which queues in RabbitMQ; the worker stores in MongoDB and Elasticsearch. Read path: your team uses the dashboard, which reads through the Query API from MongoDB and Elasticsearch.">
           <div class="flow__lane">
@@ -150,9 +137,9 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
           </div>
         </div>
         <ul class="facts">
-          <li><Icon name="port" size={18} /><span><strong>One port.</strong> <code>/</code> dashboard, <code>/api</code> Query API, <code>/ingest</code> for your apps. Put Caddy, nginx or Traefik in front for HTTPS.</span></li>
-          <li><Icon name="box" size={18} /><span><strong>No object storage.</strong> Request and response bodies live in MongoDB next to the rest.</span></li>
-          <li><Icon name="metrics" size={18} /><span><strong>Never blocks your app.</strong> The SDK queues in memory, retries with backoff and pauses while the platform is down.</span></li>
+          <li><Icon name="port" size={18} /><span><strong>One port</strong> for the dashboard, API and ingest.</span></li>
+          <li><Icon name="box" size={18} /><span><strong>No object storage.</strong> Bodies live in MongoDB.</span></li>
+          <li><Icon name="metrics" size={18} /><span><strong>Never blocks your app.</strong> The SDK queues and retries.</span></li>
         </ul>
         <p><a class="link-arrow" href={DOCS.howItWorks}>Architecture in detail <Icon name="arrow" size={16} /></a></p>
       </div>
@@ -167,32 +154,32 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
           <li>
             <Icon name="mask" size={22} />
             <h3>Masked before it leaves your app</h3>
-            <p>Passwords, tokens, card numbers and <code>Authorization</code> headers become <code>***</code> inside your process, before anything is sent.</p>
+            <p>Passwords, tokens and card numbers become <code>***</code> in your process.</p>
           </li>
           <li>
             <Icon name="key" size={22} />
             <h3>Two separate credentials</h3>
-            <p>Apps send with an ingest key, stored hashed and shown once. People sign in with a password or single sign-on and get an httpOnly session.</p>
+            <p>Apps use a hashed ingest key; people sign in with a session.</p>
           </li>
           <li>
             <Icon name="users" size={22} />
             <h3>Roles and an audit log</h3>
-            <p>Viewer, admin and superadmin roles. Sign-ins, user changes, keys and retention changes are recorded for a year.</p>
+            <p>Three roles and a year-long audit log.</p>
           </li>
           <li>
             <Icon name="lock" size={22} />
             <h3>Secrets encrypted at rest</h3>
-            <p>Alert channel secrets are stored with AES-256-GCM and shown masked; webhooks are signed with HMAC.</p>
+            <p>Channel secrets use AES-256-GCM; webhooks are signed.</p>
           </li>
           <li>
             <Icon name="shield" size={22} />
             <h3>No default passwords</h3>
-            <p>The installer generates every password. Storage ports stay on the internal Docker network.</p>
+            <p>The installer generates every password.</p>
           </li>
           <li>
             <Icon name="box" size={22} />
             <h3>Verifiable images</h3>
-            <p>Every release image carries signed build provenance you can check with <code>gh attestation verify</code>.</p>
+            <p>Signed build provenance on every image.</p>
           </li>
         </ul>
         <p><a class="link-arrow" href={DOCS.security}>Production security checklist <Icon name="arrow" size={16} /></a></p>
@@ -204,10 +191,7 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
       <div class="container">
         <p class="kicker">What it runs on</p>
         <h2 id="size-title">One server, sized to your traffic</h2>
-        <p class="section__lead">
-          Any 64-bit Linux with Docker. A 2 vCPU, 4 GB machine is enough to try it out; for production,
-          start here and grow memory and disk first.
-        </p>
+        <p class="section__lead">Any 64-bit Linux with Docker. 2 vCPU and 4 GB is enough to try it.</p>
         <ul class="sizes">
           {
             sizes.map((s) => (
@@ -227,10 +211,7 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
     <section class="section cta" aria-labelledby="cta-title">
       <div class="container cta__inner">
         <h2 id="cta-title">Free, open source, yours to run.</h2>
-        <p>
-          The platform is AGPL-3.0 and the .NET SDK is Apache-2.0, so adding the SDK to your app puts no
-          AGPL obligations on it. No paid tiers, no license keys.
-        </p>
+        <p>Platform AGPL-3.0, .NET SDK Apache-2.0. No paid tiers, no license keys.</p>
         <div class="hero__cta">
           <a class="btn btn-primary" href={DOCS.quickStart}>Get started <Icon name="arrow" size={18} /></a>
           <a class="btn" href={DOCS.intro}>Read the docs</a>
