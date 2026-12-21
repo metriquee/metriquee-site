@@ -44,4 +44,4 @@ site.
 
 ## Deploy
 
-Live at <https://metriquee.neotegro.az>, on Coolify. The `Dockerfile` builds the site (with `SITE_URL` set) and serves `dist/` with nginx (`deploy/nginx.conf`). Coolify pulls `main` with a read-only deploy key and redeploys on every push to `main` through a GitHub webhook.
+Live at <https://metriquee.neotegro.az>, on Coolify. The `Dockerfile` builds the site (with `SITE_URL` set) and serves `dist/` with nginx (`deploy/nginx.conf`). The repository is public, so Coolify pulls `main` over HTTPS with no credentials, and a GitHub webhook (push events, signed with the secret from the app's **Webhooks** page in Coolify) redeploys it on every push to `main`.
