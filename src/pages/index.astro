@@ -4,7 +4,7 @@ import Landing from '../layouts/Landing.astro';
 import SiteHeader from '../components/landing/SiteHeader.astro';
 import SiteFooter from '../components/landing/SiteFooter.astro';
 import InstallCommand from '../components/landing/InstallCommand.astro';
-import Gallery from '../components/landing/Gallery.astro';
+import Story from '../components/landing/Story.astro';
 import Icon from '../components/landing/Icon.astro';
 import { features, sizes } from '../data/landing';
 import { DOCS, REPO_SELF_HOSTED } from '../data/links';
@@ -97,11 +97,24 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
       </div>
     </section>
 
+    <!-- Product tour -->
+    <section class="section section--soft" id="tour" aria-labelledby="tour-title">
+      <div class="container">
+        <p class="kicker">Product tour</p>
+        <h2 id="tour-title">From the first request to the 3 a.m. alert</h2>
+        <p class="section__lead">
+          Seven things your team does in Metriquee every day, shown in the current release. Scroll, and
+          the screen follows.
+        </p>
+        <Story />
+      </div>
+    </section>
+
     <!-- Features -->
     <section class="section" id="features" aria-labelledby="features-title">
       <div class="container">
-        <p class="kicker">Everything in one place</p>
-        <h2 id="features-title">What you get out of the box</h2>
+        <p class="kicker">And the rest</p>
+        <h2 id="features-title">Everything else that comes in the box</h2>
         <p class="section__lead">
           The pieces of a hosted APM tool, in one stack you run yourself. All of it is in the free,
           open-source release; there is no paid tier.
@@ -119,19 +132,6 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
             ))
           }
         </ul>
-      </div>
-    </section>
-
-    <!-- Tour -->
-    <section class="section section--soft" id="tour" aria-labelledby="tour-title">
-      <div class="container">
-        <p class="kicker">A look around</p>
-        <h2 id="tour-title">The dashboard your team signs into</h2>
-        <p class="section__lead">
-          Real screenshots of the current release, in the same design you see on this site. Light and
-          dark themes are both built in.
-        </p>
-        <Gallery />
       </div>
     </section>
 
@@ -262,7 +262,7 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
 </Landing>
 
 <script>
-  // Accessible tabs (install command and the screenshot tour): click or arrow keys.
+  // Accessible tabs (the install command): click or arrow keys.
   for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>(':scope > [role="tablist"] > [role="tab"]'));
     const select = (tab: HTMLButtonElement, focus = false) => {
