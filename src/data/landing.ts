@@ -1,161 +1,176 @@
 import type { ImageMetadata } from 'astro';
 import type { IconName } from '../components/landing/Icon.astro';
 
-import requests from '../assets/screenshots/requests.png';
-import requestDetail from '../assets/screenshots/request-detail.png';
-import exceptionDetail from '../assets/screenshots/exception-detail.png';
-import trace from '../assets/screenshots/trace.png';
-import logs from '../assets/screenshots/logs.png';
-import endpoints from '../assets/screenshots/endpoints.png';
-import uptime from '../assets/screenshots/uptime.png';
-import slos from '../assets/screenshots/slos.png';
-import alerts from '../assets/screenshots/alerts.png';
-import systemStatus from '../assets/screenshots/system-status.png';
+// First frames of the tour recordings (metriquee-self-hosted: front/capture/record.mjs).
+import overviewLight from '../assets/tour/overview-light.jpg';
+import overviewDark from '../assets/tour/overview-dark.jpg';
+import errorsLight from '../assets/tour/errors-light.jpg';
+import errorsDark from '../assets/tour/errors-dark.jpg';
+import logsLight from '../assets/tour/logs-light.jpg';
+import logsDark from '../assets/tour/logs-dark.jpg';
+import tracesLight from '../assets/tour/traces-light.jpg';
+import tracesDark from '../assets/tour/traces-dark.jpg';
+import uptimeLight from '../assets/tour/uptime-light.jpg';
+import uptimeDark from '../assets/tour/uptime-dark.jpg';
+import alertsLight from '../assets/tour/alerts-light.jpg';
+import alertsDark from '../assets/tour/alerts-dark.jpg';
+import teamLight from '../assets/tour/team-light.jpg';
+import teamDark from '../assets/tour/team-dark.jpg';
 
 // Every line here must describe what the released product does today (site rule S1).
+// The cards cover what the product tour (story, below) does not show.
 export const features: { icon: IconName; title: string; text: string }[] = [
-  {
-    icon: 'requests',
-    title: 'Request monitoring',
-    text: 'Every HTTP call with route, status, latency and trace id. Endpoint p50/p95/p99, request and response bodies with field masking.',
-  },
-  {
-    icon: 'errors',
-    title: 'Error tracking',
-    text: 'Exceptions grouped by type and your own stack frames, with assign, resolve, ignore, comments and regression detection.',
-  },
-  {
-    icon: 'logs',
-    title: 'Logs',
-    text: 'Your app’s own ILogger entries with level, category and properties. Change log levels per category from the dashboard, no restart.',
-  },
-  {
-    icon: 'tracing',
-    title: 'Distributed tracing',
-    text: 'OpenTelemetry spans over OTLP as a waterfall, next to the requests, exceptions and logs of the same trace id.',
-  },
   {
     icon: 'metrics',
     title: 'Runtime metrics',
-    text: 'CPU, working set, managed heap, GC collections, thread pool and requests per second over time.',
+    text: 'CPU, memory, GC and thread pool over time.',
   },
   {
     icon: 'health',
     title: 'Health checks',
-    text: 'Your own checks, each on its own interval, rolled up into one status per app with history.',
-  },
-  {
-    icon: 'uptime',
-    title: 'Uptime and SLOs',
-    text: 'URL checks from the server (status, keyword, latency, TLS expiry) and SLOs with an error budget and a fast-burn alert.',
-  },
-  {
-    icon: 'search',
-    title: 'Full-text search',
-    text: 'Elasticsearch-backed search across your telemetry, with highlights.',
-  },
-  {
-    icon: 'alerts',
-    title: 'Alerting',
-    text: 'Telegram and webhook channels, threshold and event rules, cooldown, recovery messages and a full history.',
+    text: 'Your own checks, rolled up into one status per app.',
   },
   {
     icon: 'tags',
     title: 'Environments and releases',
-    text: 'Filter every view by environment, release and host. Attach your own user and tags to each request.',
+    text: 'Every view filters by environment, release and host.',
   },
   {
-    icon: 'users',
-    title: 'Team access',
-    text: 'Viewer, admin and superadmin roles, OpenID Connect single sign-on, personal API tokens and an audit log.',
+    icon: 'clock',
+    title: 'Retention per app',
+    text: 'Choose how long each app keeps each kind of data.',
+  },
+  {
+    icon: 'download',
+    title: 'Export',
+    text: 'Requests, errors or logs as CSV or JSON.',
   },
   {
     icon: 'server',
     title: 'Watches itself',
-    text: 'A System status page for Metriquee’s own services, stores and host, with an alert when any of them goes down.',
+    text: 'Its own services and stores on one status page.',
   },
 ];
 
-export const gallery: { id: string; label: string; title: string; text: string; image: ImageMetadata; alt: string }[] = [
+/** One step of the product tour: a short recording per theme, with its first frame as the
+ *  poster (shown until the video plays, and on phones instead of it). */
+export type StoryStep = {
+  id: string;
+  label: string;
+  title: string;
+  text: string;
+  points: string[];
+  docs: string;
+  poster: { light: ImageMetadata; dark: ImageMetadata };
+  alt: string;
+  video: { light: string; dark: string };
+};
+
+export const story: StoryStep[] = [
   {
-    id: 'requests',
-    label: 'Requests',
-    title: 'Every request, filterable',
-    text: 'Filter by path, method, status class or slow requests only, and open any row for its full detail.',
-    image: requests,
-    alt: 'The HTTP requests page: a table of requests with method, path, status, duration and trace id',
-  },
-  {
-    id: 'request-detail',
-    label: 'Request detail',
-    title: 'Headers, bodies and the linked exception',
-    text: 'Timing, tags, headers and bodies of one request, with sensitive values masked inside your app before they were sent.',
-    image: requestDetail,
-    alt: 'The request detail drawer with timing, headers, masked cookie and request body',
+    id: 'overview',
+    label: 'Overview',
+    title: 'Every app at a glance',
+    text: 'Requests, errors and latency for each app, live.',
+    points: [
+      'Filter by environment and release',
+      'p95 and p99 per endpoint',
+      'Every request with its trace',
+    ],
+    docs: '/docs/dashboard/overview/',
+    poster: { light: overviewLight, dark: overviewDark },
+    video: { light: '/tour/overview-light.mp4', dark: '/tour/overview-dark.mp4' },
+    alt: 'An app’s overview with requests, throughput, error rate, latency, CPU and memory charts',
   },
   {
     id: 'errors',
     label: 'Errors',
-    title: 'Issues, not a wall of exceptions',
-    text: 'Stack trace, inner exceptions, recent occurrences and the issue workflow on one page. A resolved issue that comes back is marked Regressed.',
-    image: exceptionDetail,
-    alt: 'An exception group page with the stack trace, occurrences and the resolve, ignore and assign controls',
-  },
-  {
-    id: 'trace',
-    label: 'Traces',
-    title: 'One trace, end to end',
-    text: 'The span waterfall of a trace id, with the requests and exceptions that share it.',
-    image: trace,
-    alt: 'A trace waterfall with nested spans and their durations',
+    title: 'Exceptions become issues',
+    text: 'Exceptions grouped into issues you can assign and resolve.',
+    points: [
+      'Full stack trace',
+      'Comments and assignee',
+      'Marked Regressed if it comes back',
+    ],
+    docs: '/docs/dashboard/errors/',
+    poster: { light: errorsLight, dark: errorsDark },
+    video: { light: '/tour/errors-light.mp4', dark: '/tour/errors-dark.mp4' },
+    alt: 'The exceptions list, then one issue with its resolve and ignore controls and its stack trace',
   },
   {
     id: 'logs',
     label: 'Logs',
-    title: 'Your ILogger output, searchable',
-    text: 'Filter by level, category or property; every entry links to the request it was written in.',
-    image: logs,
-    alt: 'The logs page with level, category and message columns',
+    title: 'Logs you can actually search',
+    text: 'Your ILogger output, searchable next to requests and errors.',
+    points: [
+      'Change log levels without a restart',
+      'Each entry links to its request',
+      'Full-text search',
+    ],
+    docs: '/docs/dashboard/logs-and-search/',
+    poster: { light: logsLight, dark: logsDark },
+    video: { light: '/tour/logs-light.mp4', dark: '/tour/logs-dark.mp4' },
+    alt: 'Full-text search for “timeout” across requests, exceptions, logs and health changes',
   },
   {
-    id: 'endpoints',
-    label: 'Endpoints',
-    title: 'Per-route performance',
-    text: 'Throughput, error rate and p50/p95/p99 for every route template.',
-    image: endpoints,
-    alt: 'The endpoints table with throughput, error rate and latency percentiles per route',
+    id: 'traces',
+    label: 'Traces',
+    title: 'Follow a request across services',
+    text: 'OpenTelemetry spans as a waterfall, with everything from the same trace.',
+    points: [
+      'Any language over OTLP',
+      'The slow span stands out',
+      'One click from a request',
+    ],
+    docs: '/docs/dashboard/traces/',
+    poster: { light: tracesLight, dark: tracesDark },
+    video: { light: '/tour/traces-light.mp4', dark: '/tour/traces-dark.mp4' },
+    alt: 'A failed request’s details, then its trace as a waterfall of spans',
   },
   {
     id: 'uptime',
-    label: 'Uptime',
-    title: 'Checks from your own server',
-    text: 'Status, keyword, latency and TLS expiry checks with uptime and latency over time.',
-    image: uptime,
-    alt: 'The uptime page with checks, their uptime percentage and a latency chart',
-  },
-  {
-    id: 'slos',
-    label: 'SLOs',
-    title: 'Objectives and error budgets',
-    text: 'Availability or latency objectives over your app’s own requests, with the budget left and a fast-burn alert.',
-    image: slos,
-    alt: 'The SLO page with objectives and an error budget chart',
+    label: 'Uptime and SLOs',
+    title: 'Know before your users do',
+    text: 'URL checks from your server and SLOs on your real traffic.',
+    points: [
+      'Status, keyword and TLS expiry',
+      'Uptime for 24 hours, 7 and 30 days',
+      'Error budget with a burn-rate alert',
+    ],
+    docs: '/docs/dashboard/uptime-and-slos/',
+    poster: { light: uptimeLight, dark: uptimeDark },
+    video: { light: '/tour/uptime-light.mp4', dark: '/tour/uptime-dark.mp4' },
+    alt: 'Uptime checks with one opened to its response-time chart, then the SLOs page',
   },
   {
     id: 'alerts',
     label: 'Alerts',
-    title: 'Channels and rules',
-    text: 'Telegram and webhook channels and the rules that use them, with a test send for each channel.',
-    image: alerts,
-    alt: 'The alerts page with channels and rules',
+    title: 'Alerts where your team already is',
+    text: 'Rules on errors, latency, uptime or silence, sent to Telegram or a webhook.',
+    points: [
+      'Three severities',
+      'Recovery messages',
+      'Full alert history',
+    ],
+    docs: '/docs/dashboard/alerts/',
+    poster: { light: alertsLight, dark: alertsDark },
+    video: { light: '/tour/alerts-light.mp4', dark: '/tour/alerts-dark.mp4' },
+    alt: 'Alert channels and rules, then the form for a new rule',
   },
   {
-    id: 'system',
-    label: 'System status',
-    title: 'Metriquee watching itself',
-    text: 'Its services, MongoDB, Elasticsearch, RabbitMQ and the host server on one page.',
-    image: systemStatus,
-    alt: 'The system status page with services, stores and host charts',
+    id: 'team',
+    label: 'Team',
+    title: 'Made for a team',
+    text: 'Roles, single sign-on and an audit log.',
+    points: [
+      'Any OpenID Connect provider',
+      'Read-only or full API tokens',
+      'Who changed what, and when',
+    ],
+    docs: '/docs/dashboard/users-and-access/',
+    poster: { light: teamLight, dark: teamDark },
+    video: { light: '/tour/team-light.mp4', dark: '/tour/team-dark.mp4' },
+    alt: 'The audit log, then the settings page with single sign-on',
   },
 ];
 

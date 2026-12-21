@@ -1,0 +1,212 @@
+---
+// Product tour: the steps scroll on the left while one framed screen stays put on the right and
+// switches to the step in the middle of the viewport. Each step plays a short recording of the
+// dashboard, light or dark with the site theme; its first frame is the poster until it plays.
+// On phones and tablets there is no sticky screen and no video: each step shows its poster.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { story } from '../../data/landing';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<div class="story" data-story>
+  <ol class="story__steps">
+    {
+      story.map((s, i) => (
+        <li class="story__step" data-step={i} data-active={i === 0 ? '' : undefined} id={`tour-${s.id}`}>
+          <p class="story__label">
+            <span class="story__num">{pad(i + 1)}</span>
+            {s.label}
+          </p>
+          <h3>{s.title}</h3>
+          <p class="story__text">{s.text}</p>
+          <ul class="story__points">
+            {s.points.map((p) => (
+              <li>
+                <Icon name="check" size={16} />
+                {p}
+              </li>
+            ))}
+          </ul>
+          <a class="link-arrow" href={s.docs}>
+            How it works <Icon name="arrow" size={16} />
+          </a>
+          <div class="frame story__inline">
+            {(['light', 'dark'] as const).map((theme) => (
+              <Image
+                class="story__poster-img"
+                data-variant={theme}
+                src={s.poster[theme]}
+                alt={s.alt}
+                widths={[640, 960, 1400, 2048]}
+                sizes="94vw"
+                loading="lazy"
+                decoding="async"
+                quality={88}
+              />
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="story__stage">
+    <div class="story__sticky">
+      <div class="frame story__frame">
+        <div class="frame__bar story__bar">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <div class="story__progress" aria-hidden="true">
+            {story.map((_, i) => <i data-seg={i} />)}
+          </div>
+          <span class="story__count" data-count>
+            {pad(1)} / {pad(story.length)}
+          </span>
+        </div>
+        <div class="story__screen">
+          {
+            story.map((s, i) => (
+              <div class="story__slide" data-slide={i} data-active={i === 0 ? '' : undefined}>
+                {(['light', 'dark'] as const).map((theme) => (
+                  <Image
+                    class="story__poster"
+                    data-variant={theme}
+                    src={s.poster[theme]}
+                    alt={s.alt}
+                    widths={[1200, 1600, 2048]}
+                    sizes="(min-width: 1024px) 1440px, 94vw"
+                    quality={90}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                ))}
+                {(['light', 'dark'] as const).map((theme) => (
+                  <video
+                    class="story__video"
+                    data-variant={theme}
+                    data-src={s.video[theme]}
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-story]');
+  if (root) {
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-step]'));
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
+    const segs = Array.from(root.querySelectorAll<HTMLElement>('[data-seg]'));
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const total = String(steps.length).padStart(2, '0');
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let active = 0;
+
+    const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+    // Play the recording of the active step in the current theme; pause every other one.
+    const syncVideos = () => {
+      slides.forEach((slide, i) => {
+        for (const video of slide.querySelectorAll<HTMLVideoElement>('video')) {
+          const wanted = desktop.matches && !reduced.matches && i === active && video.dataset.variant === theme();
+          if (wanted) {
+            if (!video.src && video.dataset.src) video.src = video.dataset.src;
+            video.addEventListener('playing', () => slide.setAttribute('data-playing', ''), { once: true });
+            video.play().catch(() => {});
+            video.dataset.on = '';
+          } else {
+            video.pause();
+            delete video.dataset.on;
+          }
+        }
+        if (i !== active) slide.removeAttribute('data-playing');
+      });
+    };
+
+    const setActive = (i: number) => {
+      if (i === active) return;
+      active = i;
+      steps.forEach((s, j) => s.toggleAttribute('data-active', j === i));
+      slides.forEach((s, j) => s.toggleAttribute('data-active', j === i));
+      if (count) count.textContent = `${String(i + 1).padStart(2, '0')} / ${total}`;
+      syncVideos();
+    };
+
+    // The step crossing the middle of the viewport is the active one.
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(steps.indexOf(e.target as HTMLElement));
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    steps.forEach((s) => io.observe(s));
+
+    // Docking: at the top of the page the screen is as wide as the whole tour (it is the hero
+    // image); over the scroll until it sticks, it shrinks into its own column next to the steps.
+    const stage = root.querySelector<HTMLElement>('.story__stage');
+    const frame = root.querySelector<HTMLElement>('.story__frame');
+    const sticky = root.querySelector<HTMLElement>('.story__sticky');
+    const dock = () => {
+      if (!stage || !frame || !sticky || !desktop.matches || reduced.matches) {
+        root.removeAttribute('data-docking');
+        if (frame) frame.style.transform = '';
+        return;
+      }
+      const wide = root.getBoundingClientRect();
+      const col = stage.getBoundingClientRect();
+      const stickTop = parseFloat(getComputedStyle(sticky).top) || 0;
+      // Scroll distance from page top until the screen sticks.
+      const range = Math.max(1, wide.top + window.scrollY - stickTop);
+      const p = Math.min(1, Math.max(0, window.scrollY / range));
+      const ease = 1 - Math.pow(1 - p, 2);
+      const k = wide.width / col.width;
+      const scale = 1 + (k - 1) * (1 - ease);
+      const dx = (wide.left - col.left) * (1 - ease);
+      frame.style.transform = p >= 1 ? '' : `translateX(${dx}px) scale(${scale})`;
+      root.toggleAttribute('data-docking', p < 1);
+      root.style.setProperty('--dock', String(Math.max(0, (ease - 0.55) / 0.45)));
+    };
+
+    // Progress bar: finished steps full, the active one filled as far as it has scrolled.
+    let ticking = false;
+    const paint = () => {
+      ticking = false;
+      dock();
+      const mid = window.innerHeight / 2;
+      steps.forEach((s, i) => {
+        const r = s.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, (mid - r.top) / r.height));
+        segs[i]?.style.setProperty('--p', String(p));
+      });
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(paint);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    paint();
+
+    // Follow theme changes and breakpoint changes.
+    new MutationObserver(syncVideos).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    desktop.addEventListener('change', () => (syncVideos(), paint()));
+    reduced.addEventListener('change', () => (syncVideos(), paint()));
+    syncVideos();
+  }
+</script>
