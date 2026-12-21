@@ -97,6 +97,20 @@ ol {
   margin: 0 auto;
   padding: 0 24px;
 }
+.container--wide {
+  max-width: 1440px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 @media (max-width: 640px) {
   .container {
     padding: 0 16px;
@@ -250,7 +264,7 @@ ol {
 .hero {
   position: relative;
   overflow: hidden;
-  padding: 88px 0 0;
+  padding: 72px 0 0;
 }
 .hero__glow {
   position: absolute;
@@ -325,9 +339,8 @@ ol {
   color: var(--text-3);
   font-size: var(--fs-sm);
 }
-.hero__shot {
-  position: relative;
-  margin-top: 64px;
+.hero {
+  padding-bottom: 32px;
 }
 
 /* Install command */
@@ -630,9 +643,12 @@ ol {
 /* Product tour (story): steps scroll, one framed screen stays put */
 .story {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 56px;
-  margin-top: var(--sp-xxxl);
+  grid-template-columns: minmax(300px, 3.4fr) minmax(0, 8.6fr);
+  gap: 48px;
+}
+.tour {
+  position: relative;
+  padding-bottom: 72px;
 }
 .story__steps {
   margin: 0;
@@ -649,9 +665,12 @@ ol {
   transition: opacity 0.35s ease;
 }
 .story__step:first-child {
-  min-height: 60vh;
-  justify-content: flex-start;
-  padding-top: 18vh;
+  min-height: 70vh;
+}
+/* While the screen docks, the first step fades in with it (--dock: 0 to 1, set by the script). */
+.story[data-docking] .story__step:first-child {
+  opacity: var(--dock, 1);
+  transition: none;
 }
 .story__step:last-child {
   min-height: 70vh;
@@ -711,7 +730,12 @@ ol {
 
 .story__sticky {
   position: sticky;
-  top: max(96px, calc(50vh - 240px));
+  top: max(88px, calc(50vh - 300px));
+}
+/* Docking: the screen starts as wide as the hero and shrinks into its column as you scroll. */
+.story__frame {
+  transform-origin: top left;
+  will-change: transform;
 }
 .story__bar {
   align-items: center;
@@ -815,6 +839,9 @@ ol {
   }
   .story__stage {
     display: none;
+  }
+  .tour {
+    padding-top: 0;
   }
   .story__step,
   .story__step:first-child,
