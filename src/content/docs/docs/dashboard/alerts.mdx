@@ -1,0 +1,78 @@
+---
+title: Alerts
+description: Set up Telegram and webhook channels, write alert rules, and read the alert history.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Alerts have two parts: **channels**, where messages go, and **rules**, what to watch for. Admins manage
+both on the **Alerts** page; delivery runs in the worker.
+
+![The Alerts page with channels and rules](../../../../assets/screenshots/alerts.png)
+
+## Channels
+
+| Type | Fields |
+|---|---|
+| **Telegram** | A bot token and a chat id (`-1001234567890` or `@channel`). |
+| **Webhook** | A URL (`http` or `https`), an optional signing secret, and optional headers, one `Key: Value` per line. |
+
+Use **Test** on a channel to check it before you rely on it.
+
+Bot tokens, webhook secrets and headers are stored encrypted with `SECRETS_ENCRYPTION_KEY` and shown
+masked (`••••` and the last four characters). Admins can reveal them; each reveal goes to the audit log.
+
+### Signed webhooks
+
+With a signing secret, each webhook request carries an HMAC-SHA256 signature of its body:
+
+```
+X-Metriquee-Signature: sha256=<hex hmac of the body>
+```
+
+Compute the same HMAC with your secret on the receiving side and compare before you trust the request.
+
+## Rules
+
+| Field | What it does |
+|---|---|
+| Name | For example *Prod 5xx spike*. |
+| App | One app, or **All apps** (the rule then covers every registered app, new ones too). |
+| Severity | `info`, `warning` or `critical`. |
+| Condition | What to watch; see below. |
+| Threshold, window | For conditions that have them. |
+| Environment filter | Optional: only this environment, e.g. `prod`. |
+| Cooldown | Minutes before the same rule notifies again. |
+| Channels | Where to send it. |
+
+### Conditions
+
+| Condition | Fires when | Settings |
+|---|---|---|
+| New exception issue | A new issue appears | |
+| Exception regression | A resolved issue happens again | |
+| Health degraded | The app's health status gets worse | |
+| Uptime check down | An [uptime check](/docs/dashboard/uptime-and-slos/) fails | |
+| TLS certificate expiring | A checked certificate expires within the threshold | days |
+| SLO fast burn (1h and 5m) | An [SLO](/docs/dashboard/uptime-and-slos/#slos)'s budget burns faster than the threshold | × budget |
+| 5xx error rate | The share of 5xx responses passes the threshold over the window | %, minutes |
+| p95 latency | p95 latency passes the threshold over the window | ms, minutes |
+| No data (heartbeat) | The app sends nothing for the window | minutes |
+| CPU | CPU passes the threshold over the window | %, minutes |
+| Memory | Memory passes the threshold over the window | bytes, minutes |
+| Metriquee down or host disk full | A Metriquee service or store is down for 2 minutes, or the host disk passes 90% | see [Monitoring](/docs/self-hosting/monitoring/#alerts-about-metriquee-itself) |
+
+Event conditions fire as batches are stored; threshold conditions are checked every 60 seconds.
+Threshold rules also send a message when things are **back to normal**.
+
+<Aside type="tip">
+Add a *Metriquee down or host disk full* rule right after installing, so you hear about problems with
+Metriquee itself.
+</Aside>
+
+## Alert history
+
+Every alert that fired or recovered, with the outcome per channel, on each app's **Alert history**
+page.
+
+![The Alert history page](../../../../assets/screenshots/alert-history.png)

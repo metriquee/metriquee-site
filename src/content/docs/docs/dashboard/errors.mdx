@@ -1,0 +1,36 @@
+---
+title: Exceptions
+description: How exceptions are grouped into issues, and how to resolve, ignore, assign and discuss them.
+---
+
+Exceptions are **grouped into issues** by their type and your app's own stack frames, so
+"Order 41 not found" and "Order 42 not found" are one issue, not two.
+
+![The Exceptions page](../../../../assets/screenshots/exceptions.png)
+
+The list shows each issue with its status, number of occurrences, and when it was first and last seen.
+
+## An issue
+
+![An exception issue with its stack trace and occurrences](../../../../assets/screenshots/exception-detail.png)
+
+- The **stack trace** and the **inner exception chain**.
+- **Recent occurrences**, each with its environment, release, user, and whether it was handled
+  (captured with [`CaptureException`](/docs/sdk/capture/)) or not.
+- **Affected endpoints**: the routes where it happened.
+- **Comments** for your team.
+
+## Workflow
+
+An issue is **open**, **resolved**, **ignored** or **regressed**. Admins can change it:
+
+- **Resolve** it when it is fixed. If it happens again, it is marked **Regressed**, and an
+  *Exception regression* [alert rule](/docs/dashboard/alerts/) can tell you.
+- **Ignore** it when it is noise, and **reopen** it later if needed.
+- **Assign to me** to take it on (and **Unassign** to let it go).
+- **Comment** on it.
+
+A *New exception issue* alert rule fires the first time a new issue appears.
+
+To stop recording an exception type at all, list it in the SDK's
+[`Exceptions.ExcludedExceptions`](/docs/sdk/settings/#exceptions).

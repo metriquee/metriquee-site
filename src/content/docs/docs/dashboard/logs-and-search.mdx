@@ -1,0 +1,29 @@
+---
+title: Logs and search
+description: Browse your app's ILogger entries, filter them by level, category or property, and search all telemetry.
+---
+
+## Logs
+
+Your app's own `ILogger` entries, with level, category, message, properties and exception.
+
+![The Logs page](../../../../assets/screenshots/logs.png)
+
+Filter by **level**, **category prefix**, **text** in the message or exception, or a **property**
+written `name=value`. Every entry carries its trace id, so you can open the request it was written in;
+from a trace you can show just the logs of that trace. **Export** downloads the filtered list as CSV or
+JSON, like on the Requests and Exceptions pages.
+
+Which entries are sent at all is set per app on **App settings → Log levels**; see
+[Logs on the platform](/docs/sdk/logs/).
+
+## Search
+
+Full-text search over your telemetry, backed by Elasticsearch, with the matches highlighted. Search
+messages, bodies and headers; choose the kinds of events to search, and narrow to an exact path.
+
+![The Search page](../../../../assets/screenshots/search.png)
+
+Request and response bodies are searchable unless an admin turns that off for the app under
+**App settings → Search**. The bodies are then still kept and shown in a request's details, just not
+indexed: a good choice where bodies can hold personal data nobody needs to search.

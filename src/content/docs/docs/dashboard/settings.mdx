@@ -1,0 +1,54 @@
+---
+title: Settings
+description: Retention and storage, per-app settings (log levels, search), failed messages and the build you run.
+---
+
+Settings live in two places: **Settings**, for the whole install, and each app's **App settings** page.
+Changing them needs the admin role (people and single sign-on need superadmin; see
+[Users and access](/docs/dashboard/users-and-access/)).
+
+## Retention and storage
+
+Retention is set per app and per kind of data, in days, or **Unlimited**:
+
+| Kind | What it covers |
+|---|---|
+| HTTP requests | Requests and their bodies |
+| Exceptions | Occurrences; an issue lives as long as its latest occurrence |
+| Runtime metrics | CPU, memory, GC, thread pool |
+| Health | Health check results |
+| Logs | The app's `ILogger` entries |
+
+- **Settings → Storage → Default retention**: what new apps start with. Existing apps keep their own.
+  The same card shows the storage each app uses in MongoDB and in the search index.
+- **App settings → Data retention**: the app's own values. A change also applies to data already
+  stored; a background job recomputes it and shows its progress.
+
+Spans are kept as long as the app keeps its requests. Retention is also the main lever on disk use: see
+[Server requirements](/docs/self-hosting/requirements/#how-big-a-server).
+
+![The App settings page with retention and log levels](../../../../assets/screenshots/app-settings.png)
+
+## Log levels
+
+**App settings → Log levels**: which of the app's log entries are sent to Metriquee, as category prefix
+rules. The longest matching prefix wins, and the app picks up a change within a minute, without a
+restart. See [Logs on the platform](/docs/sdk/logs/).
+
+## Search
+
+**App settings → Search**: whether request and response bodies are included in full-text search. Turn it
+off where bodies can hold personal data nobody needs to search; the bodies are still kept and shown in a
+request's details.
+
+## Failed messages
+
+A batch the worker cannot store is tried 5 times; after that it waits in a dead-letter queue instead of
+being lost. **Settings → Failed messages** shows how many are waiting. Fix the cause (the worker logs say
+what it is), then **Send back for processing**. System status shows the same queues.
+
+## Connection and build
+
+**Settings** also reminds you how apps connect (the connection string and
+`Metriquee__Sender__ConnectionString`), and shows the **build** you run: the version reported by the
+Query API container. To upgrade, change `METRIQUEE_VERSION`; see [Upgrade](/docs/self-hosting/upgrade/).

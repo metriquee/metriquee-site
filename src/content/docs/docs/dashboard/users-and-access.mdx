@@ -1,0 +1,90 @@
+---
+title: Users and access
+description: Roles, inviting people, single sign-on with OpenID Connect, sessions and personal API tokens.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+## Roles
+
+Every account has one of three roles. Each role can do everything the one before it can.
+
+| Role | Can |
+|---|---|
+| **Viewer** | See every app's telemetry: requests, exceptions, logs, traces, metrics, health, uptime, SLOs, alerts and their history. |
+| **Admin** | Also change things: register, rename and delete apps and their keys; retention, log levels and search settings; the exception issue workflow and comments; alert channels and rules; uptime checks and SLOs; failed messages. |
+| **Superadmin** | Also manage people (users, invites, roles) and single sign-on, and see System status, System logs and the Audit log. |
+
+The first account created after the install becomes the superadmin, and self-registration then closes.
+
+## Invite people
+
+Superadmins manage people under **Settings → Users**.
+
+![The Settings page](../../../../assets/screenshots/settings.png)
+
+- **Invite by email** with a role. Metriquee sends no email: it shows a one-time invite link, once, and
+  you pass it on.
+- Change a person's **role**, **deactivate** an account (its sessions end at once) or **delete** it.
+- **Reset link**: a link valid for one hour that sets a new password.
+
+Pending invites are listed until they are used or cancelled.
+
+## Single sign-on
+
+A superadmin can let people sign in with one OpenID Connect provider (Google, Microsoft Entra, Keycloak,
+Authentik and others) under **Settings → Single sign-on**. SAML is not supported.
+
+<Steps>
+
+1. At the provider, create a web application (confidential client) and register the redirect URI the
+   card shows: `https://<your Metriquee address>/api/auth/sso/callback`. It is built from the address
+   the request arrived on, so set up [HTTPS](/docs/self-hosting/https/) first and open Settings through
+   that address.
+2. In the card, enter the **issuer URL**, the **client ID** and the **client secret**, and the text of
+   the sign-in button. Saving checks the provider's discovery document; the secret is stored encrypted.
+
+   | Provider | Issuer URL |
+   |---|---|
+   | Google | `https://accounts.google.com` |
+   | Microsoft Entra | `https://login.microsoftonline.com/<tenant id>/v2.0` |
+   | Keycloak | `https://<host>/realms/<realm>` |
+
+3. Choose who may join on first sign-in: **only invited emails** (they get the invite's role) or
+   **anyone the provider signs in, as a viewer**, limited to the email domains you list.
+4. Optionally keep password sign-in for **superadmins only**, as a fallback when the provider is down.
+
+</Steps>
+
+<Aside type="caution">
+With "anyone the provider signs in" and no domain list, any account at the provider can join as a
+viewer. For Google that means anyone with a Google account.
+</Aside>
+
+Accounts are matched by email; providers that report `email_verified` must have verified it. The flow is
+the authorization code flow with PKCE, and each sign-in is recorded in the audit log.
+
+## Your account
+
+Under **Settings**, everyone can:
+
+- **change their password** (this signs out their other sessions);
+- see their **signed-in sessions** and sign out of one, or **everywhere**.
+
+A session ends after 24 hours without use and after 7 days at most (see
+[Configuration](/docs/self-hosting/configuration/#service-settings)).
+
+## API tokens
+
+For scripts, create a personal **API token** under **Settings → API tokens** and send it as a header:
+
+```bash
+curl -H "Authorization: Bearer <token>" https://metriquee.example.com/api/apps
+```
+
+| Option | Choices |
+|---|---|
+| Expires | 30 days, 90 days, 1 year, or never |
+| Access | **Read-only** (acts as a viewer), or **Full**, with your own role |
+
+The token is shown once. Revoke it when it is no longer needed.

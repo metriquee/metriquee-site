@@ -1,0 +1,52 @@
+---
+title: Uptime and SLOs
+description: Check URLs from your Metriquee server, and set service level objectives over your app's own requests.
+---
+
+Both belong to an app: each app has its own Uptime and SLOs pages, and they use that app's alert rules,
+retention and deletion.
+
+## Uptime checks
+
+The worker checks a URL from your Metriquee server on a schedule, for example your app's health
+endpoint or home page.
+
+![The Uptime page](../../../../assets/screenshots/uptime.png)
+
+A check has:
+
+| Field | What it does |
+|---|---|
+| Name and URL | What to check. |
+| Method | `GET` or `HEAD`. |
+| Every | 1 to 5 minutes. |
+| Timeout | Seconds before a run fails. |
+| Status from–to | The range of HTTP statuses that count as up. |
+| Keyword in body | Optional: the run fails if this text is missing. |
+| Slower than (ms) fails | Optional: a slow answer counts as a failure. |
+| Enabled | Pause a check without deleting it. |
+
+For each check you see the uptime over the last 24 hours, 7 days and 30 days (as far as retention
+allows), the response time over time (failed runs are gaps), its outages, and for HTTPS URLs when the
+TLS certificate expires.
+
+Alert rules: *Uptime check down*, and *TLS certificate expiring* with a threshold in days.
+
+## SLOs
+
+An SLO (service level objective) is computed from the app's own HTTP requests, not from uptime checks.
+
+![The SLOs page](../../../../assets/screenshots/slos.png)
+
+| Field | What it does |
+|---|---|
+| Kind | **Availability**: the share of requests without a 5xx. **Latency**: the share of requests faster than a number of milliseconds. |
+| Objective (%) | For example `99.9`. |
+| Window | 7, 14, 28 or 30 days. |
+| Route, method, environment | Optional: count only these requests, e.g. `/orders/{id}`, `GET`, `prod`. |
+
+Each SLO shows the **error budget left** and the share of good requests hour by hour. Sampled requests
+are counted with their weight.
+
+The *SLO fast burn (1h and 5m)* alert rule fires when the budget is being used up faster than the
+threshold you set (a multiple of the budget rate) over both the last hour and the last five minutes.
