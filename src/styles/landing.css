@@ -801,17 +801,15 @@ ol {
   object-position: top left;
   image-rendering: -webkit-optimize-contrast;
 }
-/* Until a step has its recording, its screenshot drifts slowly so the screen never feels frozen. */
-.story__slide[data-active]:not([data-playing]) .story__poster {
-  animation: story-drift 14s ease-in-out infinite alternate;
+/* One poster and one video per theme; only the current theme's are shown. */
+:root[data-theme='dark'] [data-variant='light'],
+:root:not([data-theme='dark']) [data-variant='dark'] {
+  display: none;
 }
-@keyframes story-drift {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.06) translate(-1.5%, -1%);
-  }
+.story__inline img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .story__video {
   opacity: 0;
@@ -828,9 +826,6 @@ ol {
   }
   .story__slide {
     transform: none;
-  }
-  .story__slide[data-active] .story__poster {
-    animation: none;
   }
 }
 

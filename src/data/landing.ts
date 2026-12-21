@@ -1,13 +1,21 @@
 import type { ImageMetadata } from 'astro';
 import type { IconName } from '../components/landing/Icon.astro';
 
-import overview from '../assets/screenshots/overview.png';
-import exceptionDetail from '../assets/screenshots/exception-detail.png';
-import logs from '../assets/screenshots/logs.png';
-import trace from '../assets/screenshots/trace.png';
-import uptime from '../assets/screenshots/uptime.png';
-import alerts from '../assets/screenshots/alerts.png';
-import auditLog from '../assets/screenshots/audit-log.png';
+// First frames of the tour recordings (metriquee-self-hosted: front/capture/record.mjs).
+import overviewLight from '../assets/tour/overview-light.jpg';
+import overviewDark from '../assets/tour/overview-dark.jpg';
+import errorsLight from '../assets/tour/errors-light.jpg';
+import errorsDark from '../assets/tour/errors-dark.jpg';
+import logsLight from '../assets/tour/logs-light.jpg';
+import logsDark from '../assets/tour/logs-dark.jpg';
+import tracesLight from '../assets/tour/traces-light.jpg';
+import tracesDark from '../assets/tour/traces-dark.jpg';
+import uptimeLight from '../assets/tour/uptime-light.jpg';
+import uptimeDark from '../assets/tour/uptime-dark.jpg';
+import alertsLight from '../assets/tour/alerts-light.jpg';
+import alertsDark from '../assets/tour/alerts-dark.jpg';
+import teamLight from '../assets/tour/team-light.jpg';
+import teamDark from '../assets/tour/team-dark.jpg';
 
 // Every line here must describe what the released product does today (site rule S1).
 // The cards cover what the product tour (story, below) does not show.
@@ -44,8 +52,8 @@ export const features: { icon: IconName; title: string; text: string }[] = [
   },
 ];
 
-/** One step of the product tour. `video` stays empty until the recording for that step exists;
- *  the poster screenshot is shown in its place (and always on phones). */
+/** One step of the product tour: a short recording per theme, with its first frame as the
+ *  poster (shown until the video plays, and on phones instead of it). */
 export type StoryStep = {
   id: string;
   label: string;
@@ -53,9 +61,9 @@ export type StoryStep = {
   text: string;
   points: string[];
   docs: string;
-  poster: ImageMetadata;
+  poster: { light: ImageMetadata; dark: ImageMetadata };
   alt: string;
-  video?: { light: string; dark: string };
+  video: { light: string; dark: string };
 };
 
 export const story: StoryStep[] = [
@@ -70,7 +78,8 @@ export const story: StoryStep[] = [
       'Every request with its trace',
     ],
     docs: '/docs/dashboard/overview/',
-    poster: overview,
+    poster: { light: overviewLight, dark: overviewDark },
+    video: { light: '/tour/overview-light.mp4', dark: '/tour/overview-dark.mp4' },
     alt: 'An app’s overview with requests, throughput, error rate, latency, CPU and memory charts',
   },
   {
@@ -84,8 +93,9 @@ export const story: StoryStep[] = [
       'Marked Regressed if it comes back',
     ],
     docs: '/docs/dashboard/errors/',
-    poster: exceptionDetail,
-    alt: 'An exception group with its stack trace, occurrences and the resolve, ignore and assign controls',
+    poster: { light: errorsLight, dark: errorsDark },
+    video: { light: '/tour/errors-light.mp4', dark: '/tour/errors-dark.mp4' },
+    alt: 'The exceptions list, then one issue with its resolve and ignore controls and its stack trace',
   },
   {
     id: 'logs',
@@ -98,8 +108,9 @@ export const story: StoryStep[] = [
       'Full-text search',
     ],
     docs: '/docs/dashboard/logs-and-search/',
-    poster: logs,
-    alt: 'The logs page with level, category and message columns',
+    poster: { light: logsLight, dark: logsDark },
+    video: { light: '/tour/logs-light.mp4', dark: '/tour/logs-dark.mp4' },
+    alt: 'Full-text search for “timeout” across requests, exceptions, logs and health changes',
   },
   {
     id: 'traces',
@@ -112,8 +123,9 @@ export const story: StoryStep[] = [
       'One click from a request',
     ],
     docs: '/docs/dashboard/traces/',
-    poster: trace,
-    alt: 'A trace waterfall with nested spans and their durations',
+    poster: { light: tracesLight, dark: tracesDark },
+    video: { light: '/tour/traces-light.mp4', dark: '/tour/traces-dark.mp4' },
+    alt: 'A failed request’s details, then its trace as a waterfall of spans',
   },
   {
     id: 'uptime',
@@ -126,8 +138,9 @@ export const story: StoryStep[] = [
       'Error budget with a burn-rate alert',
     ],
     docs: '/docs/dashboard/uptime-and-slos/',
-    poster: uptime,
-    alt: 'The uptime page with checks, their uptime percentage and a latency chart',
+    poster: { light: uptimeLight, dark: uptimeDark },
+    video: { light: '/tour/uptime-light.mp4', dark: '/tour/uptime-dark.mp4' },
+    alt: 'Uptime checks with one opened to its response-time chart, then the SLOs page',
   },
   {
     id: 'alerts',
@@ -140,8 +153,9 @@ export const story: StoryStep[] = [
       'Full alert history',
     ],
     docs: '/docs/dashboard/alerts/',
-    poster: alerts,
-    alt: 'The alerts page with channels and rules',
+    poster: { light: alertsLight, dark: alertsDark },
+    video: { light: '/tour/alerts-light.mp4', dark: '/tour/alerts-dark.mp4' },
+    alt: 'Alert channels and rules, then the form for a new rule',
   },
   {
     id: 'team',
@@ -154,8 +168,9 @@ export const story: StoryStep[] = [
       'Who changed what, and when',
     ],
     docs: '/docs/dashboard/users-and-access/',
-    poster: auditLog,
-    alt: 'The audit log with who changed what and when',
+    poster: { light: teamLight, dark: teamDark },
+    video: { light: '/tour/team-light.mp4', dark: '/tour/team-dark.mp4' },
+    alt: 'The audit log, then the settings page with single sign-on',
   },
 ];
 

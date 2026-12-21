@@ -1,8 +1,8 @@
 ---
 // Product tour: the steps scroll on the left while one framed screen stays put on the right and
 // switches to the step in the middle of the viewport. Each step plays a short recording of the
-// dashboard (light or dark, following the site theme) when it has one, else its screenshot.
-// On phones and tablets there is no sticky screen: each step shows its own screenshot below it.
+// dashboard, light or dark with the site theme; its first frame is the poster until it plays.
+// On phones and tablets there is no sticky screen and no video: each step shows its poster.
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { story } from '../../data/landing';
@@ -33,15 +33,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
             How it works <Icon name="arrow" size={16} />
           </a>
           <div class="frame story__inline">
-            <Image
-              src={s.poster}
-              alt={s.alt}
-              widths={[640, 960, 1400, 2000]}
-              sizes="94vw"
-              quality={88}
-              loading="lazy"
-              decoding="async"
-            />
+            {(['light', 'dark'] as const).map((theme) => (
+              <Image
+                class="story__poster-img"
+                data-variant={theme}
+                src={s.poster[theme]}
+                alt={s.alt}
+                widths={[640, 960, 1400, 2048]}
+                sizes="94vw"
+                loading="lazy"
+                decoding="async"
+                quality={88}
+              />
+            ))}
           </div>
         </li>
       ))
@@ -66,40 +70,31 @@ const pad = (n: number) => String(n).padStart(2, '0');
           {
             story.map((s, i) => (
               <div class="story__slide" data-slide={i} data-active={i === 0 ? '' : undefined}>
-                <Image
-                  class="story__poster"
-                  src={s.poster}
-                  alt={s.alt}
-                  widths={[1200, 1800, 2400, 2880]}
-                  sizes="(min-width: 1024px) 1440px, 94vw"
-                  quality={90}
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                />
-                {s.video && (
-                  <>
-                    <video
-                      class="story__video"
-                      data-variant="light"
-                      data-src={s.video.light}
-                      muted
-                      loop
-                      playsinline
-                      preload="none"
-                      aria-hidden="true"
-                    />
-                    <video
-                      class="story__video"
-                      data-variant="dark"
-                      data-src={s.video.dark}
-                      muted
-                      loop
-                      playsinline
-                      preload="none"
-                      aria-hidden="true"
-                    />
-                  </>
-                )}
+                {(['light', 'dark'] as const).map((theme) => (
+                  <Image
+                    class="story__poster"
+                    data-variant={theme}
+                    src={s.poster[theme]}
+                    alt={s.alt}
+                    widths={[1200, 1600, 2048]}
+                    sizes="(min-width: 1024px) 1440px, 94vw"
+                    quality={90}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                ))}
+                {(['light', 'dark'] as const).map((theme) => (
+                  <video
+                    class="story__video"
+                    data-variant={theme}
+                    data-src={s.video[theme]}
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    aria-hidden="true"
+                  />
+                ))}
               </div>
             ))
           }
