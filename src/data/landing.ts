@@ -16,6 +16,8 @@ import alertsLight from '../assets/tour/alerts-light.jpg';
 import alertsDark from '../assets/tour/alerts-dark.jpg';
 import teamLight from '../assets/tour/team-light.jpg';
 import teamDark from '../assets/tour/team-dark.jpg';
+import aiLight from '../assets/tour/ai-light.jpg';
+import aiDark from '../assets/tour/ai-dark.jpg';
 
 // Every line here must describe what the released product does today (site rule S1).
 // The cards cover what the product tour (story, below) does not show.
@@ -171,6 +173,21 @@ export const story: StoryStep[] = [
     poster: { light: teamLight, dark: teamDark },
     video: { light: '/tour/team-light.mp4', dark: '/tour/team-dark.mp4' },
     alt: 'The audit log, then the settings page with single sign-on',
+  },
+  {
+    id: 'ai',
+    label: 'AI assistants',
+    title: 'Ask your AI what broke',
+    text: 'Claude, ChatGPT, Cursor or Claude Code read your errors, logs and traces over MCP.',
+    points: [
+      'Built in, off by default',
+      'Read only unless an admin allows changes',
+      'Every call in the audit log',
+    ],
+    docs: '/docs/integrations/ai-assistants/',
+    poster: { light: aiLight, dark: aiDark },
+    video: { light: '/tour/ai-light.mp4', dark: '/tour/ai-dark.mp4' },
+    alt: 'An AI assistant answers "What broke in payments-api today?" by calling Metriquee tools over MCP',
   },
 ];
 
