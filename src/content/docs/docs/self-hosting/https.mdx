@@ -13,6 +13,7 @@ container's nginx routes it:
 | `/` | the dashboard |
 | `/api/` | the Query API |
 | `/ingest/` | the ingest API (with the `/ingest` prefix removed) |
+| `/mcp`, `/oauth/`, `/.well-known/oauth-*` | the Query API, for [AI assistants](/docs/integrations/ai-assistants/) |
 
 That port speaks **plain HTTP**. Session cookies and ingest keys cross the network in clear text, so
 anything beyond a trusted LAN needs TLS in front. Point your reverse proxy at `METRIQUEE_PORT` and pass

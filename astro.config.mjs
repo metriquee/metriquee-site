@@ -89,6 +89,10 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Integrations',
+          items: [{ label: 'AI assistants (MCP)', slug: 'docs/integrations/ai-assistants' }],
+        },
+        {
           label: 'Project',
           items: [
             { label: 'License', slug: 'docs/project/license' },

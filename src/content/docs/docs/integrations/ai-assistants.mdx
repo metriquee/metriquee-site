@@ -1,0 +1,126 @@
+---
+title: AI assistants (MCP)
+description: Let Claude, ChatGPT, Cursor and Claude Code read your errors, logs, requests and traces from your own Metriquee.
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+Every Metriquee instance has its own MCP server. Once it is on, an AI assistant can answer questions such
+as "what are the most frequent errors in my app today, and what causes them?" from your telemetry.
+
+The server is part of your install, at `https://<your Metriquee address>/mcp`, and it is **off by default**.
+
+<Aside type="caution" title="What leaves your server">
+What an assistant reads is sent to the provider of its AI model. That includes log messages, exception
+text and request details of the apps you open to it.
+</Aside>
+
+## Turn it on
+
+A superadmin turns it on under **Settings → AI assistants (MCP)**. The same card has:
+
+| Setting | What it does |
+|---|---|
+| **Tools** | Switches single tools off. The ones that make changes are listed apart. |
+| **Apps** | Every app, or only the ones you pick. |
+| **Limits** | Calls per minute for each person, and the most rows in one answer. |
+| **Connected clients** | Who connected what, with a **Disconnect** button that works at once. |
+
+`MCP_ENABLED=true` in `.env` starts a new install with it on. Once the card has been saved, the card decides.
+
+## Connect an assistant
+
+Open **Connect AI** in the dashboard. It has your URL with a **Copy** button and these steps with your own
+address filled in.
+
+<Tabs>
+<TabItem label="Claude">
+<Steps>
+
+1. In Claude, open **Settings → Connectors**. On Team and Enterprise plans an owner does this in
+   **Organization settings → Connectors**.
+2. Choose **Add**, then the custom connector option (type Web).
+3. Name it Metriquee, paste the URL and add it. Keep the detected sign-in option.
+4. Press **Connect**, sign in to Metriquee and choose what Claude may do.
+
+</Steps>
+</TabItem>
+<TabItem label="ChatGPT">
+<Steps>
+
+1. In ChatGPT on the web, open **Plugins**, press **+** and choose **Add custom MCP server**. In a managed
+   workspace an admin may have to allow this first.
+2. Name it Metriquee and paste the URL under **Connection**.
+3. Choose OAuth as the authentication, accept the warning and create it.
+4. Sign in to Metriquee when asked and choose what ChatGPT may do.
+
+</Steps>
+</TabItem>
+<TabItem label="Cursor">
+<Steps>
+
+1. Add this to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in a project:
+
+   ```json title="mcp.json"
+   {
+     "mcpServers": {
+       "metriquee": {
+         "url": "https://metriquee.example.com/mcp"
+       }
+     }
+   }
+   ```
+
+2. Open Cursor's MCP settings and sign in next to **metriquee**.
+3. Choose in the browser what Cursor may do.
+
+</Steps>
+</TabItem>
+<TabItem label="Claude Code">
+<Steps>
+
+1. Run this command in a terminal:
+
+   ```bash
+   claude mcp add --transport http metriquee https://metriquee.example.com/mcp
+   ```
+
+2. In Claude Code, type `/mcp`, choose **metriquee** and authenticate.
+3. Choose in the browser what Claude Code may do.
+
+</Steps>
+</TabItem>
+</Tabs>
+
+<Aside>
+Claude and ChatGPT connect from their provider's servers, so they need an `https` address that is reachable
+from the internet; see [HTTPS and a reverse proxy](/docs/self-hosting/https/). Cursor and Claude Code run on
+your computer and also work with a local address.
+</Aside>
+
+### With an API token
+
+A client that cannot sign in through the browser can send a personal
+[API token](/docs/dashboard/users-and-access/#api-tokens) instead:
+
+```bash
+claude mcp add --transport http metriquee https://metriquee.example.com/mcp --header "Authorization: Bearer <token>"
+```
+
+## What an assistant can do
+
+Each person connects with their own account, and picks one of two kinds of access while signing in:
+
+| Access | What it allows |
+|---|---|
+| **Read only** (preselected) | Acts as a viewer: apps, exceptions, logs, search, requests, traces, endpoints, metrics, health, uptime and SLOs. |
+| **Read and make changes** (admins) | Also alert history, updating an issue, commenting on it and setting a log level. |
+
+Users, API keys, tokens, alert channel secrets, app deletion and retention cannot be reached over MCP.
+
+## Keep an eye on it
+
+- Connections, settings changes and every call are in the **Audit log**, under **mcp**.
+- Anyone can disconnect their own assistants on the **Connect AI** page.
+- A connection ends after 60 days without use.
+- Turning the card off stops every connected client at once.
