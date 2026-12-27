@@ -63,6 +63,12 @@ these are the medium values.
 | `INGEST_BASE_URL` | unset | The ingest URL put into connection strings. **Leave it unset** normally: it is then the address you opened the dashboard on plus `/ingest`. Set it only when apps must reach ingest at a different address. |
 | `TRUSTED_PROXIES` | unset | IPs or CIDRs, comma-separated, of a reverse proxy on *another machine*. `X-Forwarded-*` headers are otherwise believed only from the stack's own Docker network. See [HTTPS](/docs/self-hosting/https/#trusted-proxies). |
 
+## AI assistants
+
+| Setting | Default | What it does |
+|---|---|---|
+| `MCP_ENABLED` | `false` | Starts a new install with the [MCP server](/docs/integrations/ai-assistants/) on. Once a superadmin has saved the card in Settings, the card decides. |
+
 ## Limits, backups and workers
 
 | Setting | Default | What it does |
