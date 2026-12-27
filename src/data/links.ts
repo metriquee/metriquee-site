@@ -21,5 +21,6 @@ export const DOCS = {
   sdk: '/docs/sdk/dotnet/',
   otel: '/docs/sdk/opentelemetry/',
   dashboard: '/docs/dashboard/overview/',
+  ai: '/docs/integrations/ai-assistants/',
   license: '/docs/project/license/',
 } as const;
