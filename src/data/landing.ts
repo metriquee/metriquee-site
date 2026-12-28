@@ -103,7 +103,7 @@ export const story: StoryStep[] = [
     id: 'logs',
     label: 'Logs',
     title: 'Logs you can actually search',
-    text: 'Your ILogger output, searchable next to requests and errors.',
+    text: 'Your app’s own log output, searchable next to requests and errors.',
     points: [
       'Change log levels without a restart',
       'Each entry links to its request',

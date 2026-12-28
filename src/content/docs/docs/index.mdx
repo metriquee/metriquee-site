@@ -17,7 +17,7 @@ it back in a fast dashboard. No SaaS, no per-seat pricing, no data leaving your 
 |---|---|
 | **Requests** | Path, method, status and latency of every request, per-endpoint p50/p95/p99, request and response bodies with field masking, overview KPIs. |
 | **Errors** | Exceptions grouped by type and your app's own stack frames, with an issue workflow (assign, resolve, ignore, comment) and regression detection. |
-| **Logs** | Your app's `ILogger` entries with level, category and properties. Log levels per category are changed from the dashboard and reach the app within a minute, without a restart. |
+| **Logs** | Your app's own log entries (`ILogger`, `console`, pino, winston) with level, category and properties. Log levels per category are changed from the dashboard and reach the app within a minute, without a restart. |
 | **Tracing** | OpenTelemetry spans over OTLP, shown as a waterfall next to the requests and exceptions of the same W3C trace id. |
 | **Metrics** | CPU, working set, managed heap, GC collections, thread pool and requests per second. |
 | **Health** | Your own health checks, rolled up into one status per app. |
@@ -30,14 +30,14 @@ it back in a fast dashboard. No SaaS, no per-seat pricing, no data leaving your 
 
 ## The three pieces
 
-1. **The SDK** your apps embed: [`Metriquee.NetCore`](/docs/sdk/dotnet/) for ASP.NET Core. It batches
-   telemetry and sends it to your stack. Apps in other languages can send traces with any official
+1. **The SDK** your apps embed: [`Metriquee.NetCore`](/docs/sdk/dotnet/) for ASP.NET Core or
+   [`@metriquee/node`](/docs/sdk/nodejs/) for Node.js. It batches telemetry and sends it to your stack. Apps in other languages can send traces with any official
    [OpenTelemetry SDK](/docs/sdk/opentelemetry/).
 2. **The platform**: an ingest API, a worker, a Query API and their stores (MongoDB, Elasticsearch,
    RabbitMQ), all in one `docker compose` stack.
 3. **The dashboard**: the web app your team signs into.
 
-Metriquee is free and open source. The platform is AGPL-3.0 and the SDK is Apache-2.0; see
+Metriquee is free and open source. The platform is AGPL-3.0 and the SDKs are Apache-2.0; see
 [License](/docs/project/license/).
 
 ## Where to go next
@@ -46,5 +46,6 @@ Metriquee is free and open source. The platform is AGPL-3.0 and the SDK is Apach
   <LinkCard title="Quick start" description="From nothing to your first requests in the dashboard, in about five minutes." href="/docs/quick-start/" />
   <LinkCard title="Run it in production" description="Server size, HTTPS, firewall, backups and upgrades." href="/docs/self-hosting/requirements/" />
   <LinkCard title=".NET SDK" description="Install the package, then logs, tracing, health checks and every setting." href="/docs/sdk/dotnet/" />
+  <LinkCard title="Node.js SDK" description="Express, Fastify, NestJS and Next.js: errors, logs, traces, health checks and every setting." href="/docs/sdk/nodejs/" />
   <LinkCard title="Using the dashboard" description="What each page shows and how to work with it." href="/docs/dashboard/overview/" />
 </CardGrid>

@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { DOCS, GITHUB_ORG, NUGET, RELEASES, REPO_SDK, REPO_SELF_HOSTED } from '../../data/links';
+import { DOCS, GITHUB_ORG, NPM, NUGET, RELEASES, REPO_SDK, REPO_SDK_NODE, REPO_SELF_HOSTED } from '../../data/links';
 ---
 
 <footer class="site-footer">
@@ -19,6 +19,7 @@ import { DOCS, GITHUB_ORG, NUGET, RELEASES, REPO_SDK, REPO_SELF_HOSTED } from '.
         <li><a href={DOCS.install}>Install</a></li>
         <li><a href={DOCS.configuration}>Configuration</a></li>
         <li><a href={DOCS.sdk}>.NET SDK</a></li>
+        <li><a href={DOCS.sdkNode}>Node.js SDK</a></li>
         <li><a href={DOCS.otel}>OpenTelemetry</a></li>
       </ul>
     </nav>
@@ -37,13 +38,15 @@ import { DOCS, GITHUB_ORG, NUGET, RELEASES, REPO_SDK, REPO_SELF_HOSTED } from '.
         <li><a href={GITHUB_ORG}>GitHub</a></li>
         <li><a href={REPO_SELF_HOSTED}>Platform repository</a></li>
         <li><a href={REPO_SDK}>.NET SDK repository</a></li>
+        <li><a href={REPO_SDK_NODE}>Node.js SDK repository</a></li>
         <li><a href={NUGET}>NuGet package</a></li>
+        <li><a href={NPM}>npm package</a></li>
         <li><a href={RELEASES}>Releases</a></li>
         <li><a href={DOCS.license}>License</a></li>
       </ul>
     </nav>
   </div>
   <div class="container site-footer__legal">
-    <p>Platform under AGPL-3.0, .NET SDK under Apache-2.0. No paid plans.</p>
+    <p>Platform under AGPL-3.0, SDKs under Apache-2.0. No paid plans.</p>
   </div>
 </footer>

@@ -18,7 +18,9 @@ retention instead of the defaults. Metriquee shows the app's **connection string
 https://<ingest key>@metriquee.example.com/ingest
 ```
 
-Put it in the app's `Metriquee:Sender:ConnectionString` setting (see the [.NET SDK](/docs/sdk/dotnet/)).
+Put it in the `Metriquee:Sender:ConnectionString` setting of a .NET app (see the
+[.NET SDK](/docs/sdk/dotnet/)) or in the `connectionString` of a Node.js app (see the
+[Node.js SDK](/docs/sdk/nodejs/)).
 
 The connection string is built from the address you opened the dashboard on. Open the dashboard on the
 address your apps can reach before you register (see [HTTPS](/docs/self-hosting/https/)), or set

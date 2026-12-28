@@ -1,0 +1,375 @@
+---
+title: Node.js SDK
+description: Add @metriquee/node to an Express, Fastify, NestJS or Next.js app, and everything it collects, from errors and logs to traces and health checks.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+`@metriquee/node` is the Node.js SDK for Metriquee (**Node.js 22.15+**, ESM and CommonJS, Apache-2.0).
+One small file gives you, in your Metriquee dashboard:
+
+- **HTTP requests** with the route template (`/orders/{id}`), status, duration and, if you turn it on, bodies.
+- **Errors** with their stack trace and the request they belong to.
+- **Logs** from `console`, pino, winston and the NestJS logger, with levels you set in the dashboard.
+- **Metrics** of the process and the event loop, **health checks** and **OpenTelemetry traces**.
+
+Sensitive values (passwords, tokens, card numbers, `Authorization` headers…) are masked inside your app,
+before anything is sent.
+
+## Set it up
+
+<Steps>
+
+1. **Install the package.**
+
+   ```bash
+   npm install @metriquee/node
+   ```
+
+2. **Start the SDK in a file of its own.**
+
+   ```js title="instrument.js"
+   import { init } from '@metriquee/node';
+
+   init({ connectionString: process.env.METRIQUEE_CONNECTION_STRING });
+   ```
+
+   In a CommonJS app the first line is `const { init } = require('@metriquee/node');`.
+
+3. **Load it before your app.**
+
+   ```bash
+   node --import ./instrument.js app.js
+   ```
+
+   The order matters: traces and the logs of winston work by changing modules as they are loaded. Where
+   you cannot change the command, set `NODE_OPTIONS="--import ./instrument.js"`. Next.js is the
+   exception, see [below](#nextjs).
+
+4. **Set the connection string.** In the dashboard, **Register app** shows it once:
+   `https://<ingest key>@metriquee.example.com/ingest`. Keep it out of source control.
+
+   ```bash
+   export METRIQUEE_CONNECTION_STRING="https://mq_live_abc123@metriquee.example.com/ingest"
+   ```
+
+5. **Add your [framework](#frameworks)** for route templates and errors.
+
+6. **Run the app** and send it a request. The app's **Overview** page fills within a few seconds.
+
+</Steps>
+
+<Aside>
+Without a connection string nothing is collected and nothing is sent, and the app works as if the SDK was
+not there. A malformed one stops the app at start with a clear message.
+</Aside>
+
+## Frameworks
+
+Requests are collected in every app that uses Node's HTTP server. The integration of a framework adds what only
+the framework knows: the route template, and the errors it answers itself.
+
+### Express
+
+Express 4 and 5.
+
+```js
+import express from "express";
+import { metriquee, metriqueeErrorHandler } from "@metriquee/node/express";
+
+const app = express();
+app.use(metriquee()); // before everything else
+
+app.get("/orders/:id", getOrder);
+
+app.use(metriqueeErrorHandler()); // after the routes, before your own error handlers
+```
+
+Before Express 5.3, the parameters in the path of a mounted router (`app.use("/shops/:shop", router)`) are not
+known: that part of the template has the value from the URL.
+
+### Fastify
+
+Fastify 5.
+
+```js
+import Fastify from "fastify";
+import { metriquee } from "@metriquee/node/fastify";
+
+const app = Fastify();
+await app.register(metriquee); // before the routes
+```
+
+### NestJS
+
+NestJS 10, 11 and 12, with the Express or the Fastify adapter.
+
+```ts
+import { Module } from "@nestjs/common";
+import { MetriqueeModule } from "@metriquee/node/nestjs";
+
+@Module({ imports: [MetriqueeModule /* , … */] })
+export class AppModule {}
+```
+
+Start the compiled app with `node --import ./dist/instrument.js dist/main.js`.
+
+### Next.js
+
+Next.js 15 and 16, started with `next start`. Next.js loads the SDK itself, so there is
+no `--import`; create `instrumentation.ts` next to your `app` folder:
+
+```ts
+export async function register() {
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { init } = await import("@metriquee/node");
+    init({
+      connectionString: process.env.METRIQUEE_CONNECTION_STRING,
+      http: { excludedPaths: ["/_next"] }, // scripts, styles and images
+    });
+  }
+}
+
+export { onRequestError } from "@metriquee/node/nextjs";
+```
+
+- Code that runs in the **Edge runtime** is not covered: the request is collected, its errors and logs are not.
+- The first request, which Next.js holds until `register` has run, is not collected.
+- If the logs of pino or winston are missing, add the library to `serverExternalPackages` in `next.config`.
+- Serverless platforms, such as Vercel, are not tested.
+
+### Without a framework
+
+Nothing to add: requests, uncaught errors, logs, metrics and traces work. An error that you answer yourself is
+sent with [`captureException`](#errors-user-and-tags).
+
+## Errors, user and tags
+
+These are sent by themselves: errors your handlers throw, uncaught exceptions and unhandled rejections.
+
+**An error answered with a 4xx status is not sent**: "not found" and "invalid input" are answers, not failures.
+The request itself is still on the **Requests** page. What counts is the answer the client got, so an error your
+own error handler turns into a 404 is not sent, and one it turns into a 503 is.
+
+```js
+import { captureException, setTag, setUser } from "@metriquee/node";
+
+app.post("/checkout", async (req, res) => {
+  setUser({ id: req.user.id, email: req.user.email }); // for the events of this request
+  setTag("plan", req.user.plan);
+
+  try {
+    await charge(req.body);
+  } catch (error) {
+    captureException(error, { step: "charge" }); // an error you handle, whatever the status
+    return res.status(402).json({ error: "payment failed" });
+  }
+  res.json({ ok: true });
+});
+```
+
+The same error is never sent twice. `setUser` and `setTag` belong to the current request, also after an `await`,
+and do nothing outside one. All of these are safe to call when the SDK is off.
+
+Stack traces are sent as Node prints them. For TypeScript or bundled code, start Node with
+`--enable-source-maps` to see your source files in them.
+
+### Change or drop events, and sample requests
+
+`beforeSend` gets every request and every error after masking. Change it in place, or return `false` to drop it.
+It must be synchronous.
+
+```js
+init({
+  connectionString: process.env.METRIQUEE_CONNECTION_STRING,
+  http: { sampleRate: 0.1 }, // a tenth of the requests; failed ones are always sent
+  beforeSend(event) {
+    if (event.kind === "http" && event.path === "/ping") return false;
+    event.tags.region = "eu";
+  },
+});
+```
+
+## Logs
+
+What the app writes with these is sent, and still written where it was before:
+
+| Source                                                          | Category in the dashboard           |
+| --------------------------------------------------------------- | ----------------------------------- |
+| `console`                                                       | `console`                           |
+| pino 9.10 and newer                                             | the logger's `name`, or `pino`      |
+| winston 3                                                       | `label`, or `service`, or `winston` |
+| The NestJS logger, in apps that import `@metriquee/node/nestjs` | its context, or `Nest`              |
+
+Levels are set per category on the app's **Settings** page in the dashboard and apply within a minute, without a
+restart. A level the logger itself filters out never reaches the SDK. Logs written during a request are linked to
+it and to its trace.
+
+Not collected: `new Console()` instances, and `console` methods taken into variables before `init`. Turn logs off
+with `logs: { enabled: false }`.
+
+## Traces
+
+Requests your app gets and sends (`http`, `https`, `fetch`) are traced with
+[OpenTelemetry](https://opentelemetry.io), and `traceparent` connects them with your other services. For spans of
+your own use the OpenTelemetry API (`npm install @opentelemetry/api`):
+
+```js
+import { trace } from "@opentelemetry/api";
+
+const tracer = trace.getTracer("shop");
+
+await tracer.startActiveSpan("price the cart", async (span) => {
+  try {
+    await priceCart();
+  } finally {
+    span.end();
+  }
+});
+```
+
+`tracing.sampleRate` is the share of traces that start in this app; a request that comes with a trace follows
+the caller's decision.
+
+**Apps that already use OpenTelemetry.** The SDK leaves an existing setup alone and warns once. Set
+`tracing: { enabled: false }`, call `init` before your setup, and add an OTLP exporter for Metriquee to it. The
+address is that of the connection string, without the key:
+
+```js
+new OTLPTraceExporter({
+  url: "https://metriquee.example.com/ingest/v1/traces",
+  headers: { "X-Api-Key": process.env.METRIQUEE_INGEST_KEY },
+});
+```
+
+## Health checks
+
+```js
+import { addHealthCheck } from "@metriquee/node";
+
+addHealthCheck("database", () => db.query("select 1")); // healthy unless it throws or returns false
+
+addHealthCheck(
+  "queue",
+  async () => {
+    const waiting = await queue.size();
+    return { status: waiting > 1000 ? "Degraded" : "Healthy", description: `${waiting} waiting` };
+  },
+  { intervalSeconds: 30 },
+);
+```
+
+A check runs at once and then on its own interval (60 seconds by default). It returns nothing, a boolean, a
+status (`"Healthy"`, `"Degraded"`, `"Unhealthy"`) or an object with `status`, `description` and `data`. Adding a
+check under an existing name replaces it. The SDK does not stop a check that hangs: give it a timeout of its own.
+
+## Settings
+
+Everything is optional except `connectionString`, and is passed to `init`.
+
+| Setting            | Default                     |                                                                                    |
+| ------------------ | --------------------------- | ---------------------------------------------------------------------------------- |
+| `connectionString` | none                        | `https://<ingest key>@host/ingest`. Without it the SDK is off                      |
+| `environment`      | `NODE_ENV`, or `production` |                                                                                    |
+| `release`          | `version` of `package.json` | The version of the app; new errors are linked to it                                |
+| `host`             | the machine's name          |                                                                                    |
+| `beforeSend`       | none                        | [Changes or drops](#change-or-drop-events-and-sample-requests) requests and errors |
+| `debug`            | `false`                     | Writes more about what the SDK does to stderr                                      |
+
+`package.json` is read from the working directory.
+
+**`http`**
+
+| Setting                                     | Default                                                                     |                                                             |
+| ------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `enabled`                                   | `true`                                                                      |                                                             |
+| `captureRequestBody`, `captureResponseBody` | `false`                                                                     | Send bodies, masked                                         |
+| `maxBodyBytes`                              | 32 KB                                                                       | Longer bodies are cut after masking; at most 128 KB         |
+| `excludedPaths`                             | none                                                                        | Path prefixes that are neither collected nor traced         |
+| `sampleRate`                                | `1`                                                                         | Share of requests that is sent; failed ones always are      |
+| `maskedFields`                              | passwords, tokens, card numbers…                                            | Names masked in bodies, queries, headers and log properties |
+| `sensitiveHeaders`                          | `Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `Proxy-Authorization` | Headers whose value is masked                               |
+| `contentTypes`                              | JSON, XML, text and forms                                                   | Content types whose body is sent as text                    |
+
+An array given to the last three is **added** to the defaults. To remove a default, give a function:
+`maskedFields: (defaults) => defaults.filter((name) => name !== "pin")`.
+
+**The rest**
+
+| Setting                                      | Default                  |                                               |
+| -------------------------------------------- | ------------------------ | --------------------------------------------- |
+| `exceptions.enabled`                         | `true`                   |                                               |
+| `exceptions.includeStackTrace`               | `true`                   |                                               |
+| `exceptions.maxStackTraceLines`              | `100`                    | `0` keeps all                                 |
+| `exceptions.excludedTypes`                   | none                     | Error names that are not sent                 |
+| `logs.enabled`                               | `true`                   |                                               |
+| `metrics.enabled`, `metrics.intervalSeconds` | `true`, `30`             |                                               |
+| `health.enabled`, `health.intervalSeconds`   | `true`, `60`             | How often the latest results are sent         |
+| `tracing.enabled`                            | `true`                   |                                               |
+| `tracing.sampleRate`                         | `1`                      |                                               |
+| `tracing.outgoingHttp`                       | `true`                   | Spans for the requests the app sends          |
+| `tracing.serviceName`                        | `name` of `package.json` |                                               |
+| `batch.maxBatchSize`                         | `100`                    | Events in one request                         |
+| `batch.flushIntervalSeconds`                 | `5`                      | The longest an event waits                    |
+| `batch.maxQueueSize`                         | `10000`                  | Events kept while the platform is unreachable |
+| `batch.maxPayloadSizeMb`                     | `2`                      | A larger batch is split; at most 10           |
+| `batch.requestTimeoutSeconds`                | `10`                     |                                               |
+| `batch.compressPayload`                      | `true`                   | gzip                                          |
+
+`close()` sends what is waiting and stops the SDK. An app needs it only when it wants to go on without the SDK:
+at the end of the process, also after `process.exit()`, `SIGTERM` or an uncaught error, this happens by itself.
+
+## When the platform cannot be reached
+
+The SDK never blocks or fails a request because Metriquee is down. Events wait in a bounded queue in memory:
+
+| Situation                                    | What the SDK does                                                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Network error, timeout, HTTP 408, 429 or 5xx | Retries with growing delays, honouring `Retry-After`                                                   |
+| Still failing                                | Pauses for 30 seconds, then longer, up to 5 minutes, keeps the events and writes one warning per pause |
+| Platform back                                | Sends what waited, in order                                                                            |
+| Queue full                                   | Drops the oldest events; their number is shown on the app's **Overview**                               |
+| HTTP 401 (key rejected)                      | Writes one error and drops batches until the key is accepted                                           |
+| HTTP 400, 413 or 415                         | Writes a warning and drops that batch                                                                  |
+| The process ends                             | Sends what is waiting once, for two seconds at most                                                    |
+
+Nothing is written to disk: events still waiting when the process is killed are lost. The SDK's own messages go
+to stderr and start with `[metriquee]`.
+
+## Privacy and limits
+
+- Sensitive headers and masked fields become `***` in bodies, headers, query strings, log properties and the URLs
+  in spans.
+- Bodies are sent only when enabled. A body is masked first and then cut. One that is larger than 1 MB, or that
+  says it is JSON and does not parse, cannot be masked and is replaced with a short note.
+- Of `multipart/form-data` only the names, content types and sizes of the parts are sent.
+- The attributes of spans that you or a library create are sent as they are, apart from URLs.
+- HTTP/2 servers are not covered.
+
+## Troubleshooting
+
+**Nothing arrives in the dashboard.** Look for `[metriquee]` lines in stderr; `debug: true` writes more. "no
+connection string" means the variable is not set where the app reads it. "unreachable" means the app cannot reach
+the platform: inside Docker, `localhost` is the container itself. "rejected the ingest key (401)" means the key is
+wrong or was deleted.
+
+**"init was called after the app had started to listen".** The app was loaded before the SDK. Use
+`node --import ./instrument.js app.js`.
+
+**Requests arrive, but without a route template or without errors.** The [framework's](#frameworks) integration
+is missing, or `metriquee()` is added after the routes.
+
+**An error is missing.** It was answered with a 4xx status, its name is in `exceptions.excludedTypes`, or
+`beforeSend` returned `false`. `captureException` sends an error whatever the status was.
+
+**Some logs are missing.** Their level is below the app's rules on the **Settings** page, or the logger itself
+filters it. winston must be loaded after `init`.
+
+**Outgoing requests have no spans.** `init` ran after the app had loaded, or `tracing.outgoingHttp` is off.
+
+## What's next
+
+- [What each dashboard page shows](/docs/dashboard/overview/)
+- The [sample app](https://github.com/metriquee/metriquee-sample-node): an Express app that uses all of the above
+- The package on [npm](https://www.npmjs.com/package/@metriquee/node) and its source on
+  [GitHub](https://github.com/metriquee/metriquee-node)
