@@ -6,8 +6,8 @@ description: Send traces to Metriquee from any language with an official OpenTel
 import { Aside } from '@astrojs/starlight/components';
 
 The ingest endpoint takes OpenTelemetry **traces** over OTLP/HTTP, so any official OpenTelemetry SDK, or
-the OpenTelemetry Collector, can send spans to an app. The [.NET SDK](/docs/sdk/tracing/) does this by
-itself.
+the OpenTelemetry Collector, can send spans to an app. The [.NET SDK](/docs/sdk/tracing/) and the
+[Node.js SDK](/docs/sdk/nodejs/#traces) do this by themselves.
 
 1. **Register app** in the dashboard to get an ingest key for the service.
 2. Point the OTLP trace exporter at `https://<your host>/ingest/v1/traces` and send the key as a header:

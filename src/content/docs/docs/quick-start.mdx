@@ -42,6 +42,9 @@ machine: **Docker with Compose is the only requirement**.
 
 4. **Add the SDK to your app.**
 
+   <Tabs syncKey="sdk">
+   <TabItem label="ASP.NET Core">
+
    ```bash
    dotnet add package Metriquee.NetCore
    ```
@@ -70,6 +73,45 @@ machine: **Docker with Compose is the only requirement**.
    export Metriquee__Sender__ConnectionString="http://<ingest key>@192.168.1.50:8380/ingest"
    ```
 
+   </TabItem>
+   <TabItem label="Node.js">
+
+   ```bash
+   npm install @metriquee/node
+   ```
+
+   ```js title="instrument.js"
+   import { init } from '@metriquee/node';
+
+   init({ connectionString: process.env.METRIQUEE_CONNECTION_STRING });
+   ```
+
+   ```js title="app.js" {2,5,9}
+   import express from 'express';
+   import { metriquee, metriqueeErrorHandler } from '@metriquee/node/express';
+
+   const app = express();
+   app.use(metriquee()); // before everything else
+
+   app.get('/', (req, res) => res.send('Hello'));
+
+   app.use(metriqueeErrorHandler()); // after the routes
+   app.listen(3000);
+   ```
+
+   Put the connection string in an environment variable, not in source control, and load
+   `instrument.js` before the app:
+
+   ```bash
+   export METRIQUEE_CONNECTION_STRING="http://<ingest key>@192.168.1.50:8380/ingest"
+   node --import ./instrument.js app.js
+   ```
+
+   Fastify, NestJS, Next.js and apps without a framework: see the [Node.js SDK](/docs/sdk/nodejs/#frameworks).
+
+   </TabItem>
+   </Tabs>
+
 5. **Run your app and send a few requests.** The app's **Overview** page fills within a few seconds.
 
 </Steps>
@@ -85,6 +127,7 @@ before you share the address.
 - Running it for real: [server requirements](/docs/self-hosting/requirements/),
   [HTTPS](/docs/self-hosting/https/), [backups](/docs/self-hosting/backup/) and the
   [security checklist](/docs/self-hosting/security-checklist/).
-- More from the SDK: [logs and their levels](/docs/sdk/logs/), [tracing](/docs/sdk/tracing/),
+- More from the SDKs: everything in the [Node.js SDK](/docs/sdk/nodejs/) is on one page; for .NET see
+  [logs and their levels](/docs/sdk/logs/), [tracing](/docs/sdk/tracing/),
   [health checks](/docs/sdk/health-checks/), [users and tags](/docs/sdk/capture/).
 - Nothing shows up? See [SDK troubleshooting](/docs/sdk/troubleshooting/).

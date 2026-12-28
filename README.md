@@ -37,7 +37,7 @@ site.
 ## Rules for content
 
 - Describe only what the released product does. Nothing that is planned, nothing from older versions.
-- The platform is AGPL-3.0 and the .NET SDK Apache-2.0; there are no paid plans.
+- The platform is AGPL-3.0 and the SDKs Apache-2.0; there are no paid plans.
 - Screenshots come from `metriquee-self-hosted/docs/screenshots` (`npm run capture` there).
 
 `npm run check:links` (after a build) fails on any broken internal link or `#anchor`.

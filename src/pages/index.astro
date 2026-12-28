@@ -10,7 +10,7 @@ import { DOCS, REPO_SELF_HOSTED } from '../data/links';
 
 const title = 'Metriquee: self-hosted application telemetry you actually own';
 const description =
-  'Requests, errors, logs, traces, metrics, uptime and alerts for your .NET apps, on your own servers. One Docker Compose stack, free and open source.';
+  'Requests, errors, logs, traces, metrics, uptime and alerts for your .NET and Node.js apps, on your own servers. One Docker Compose stack, free and open source.';
 ---
 
 <Landing title={title} description={description}>
@@ -25,7 +25,7 @@ const description =
         </p>
         <h1>Application telemetry you <span class="accent">actually own</span>.</h1>
         <p class="lead">
-          Requests, errors, logs, traces, metrics, uptime and alerts for your .NET apps, on your own
+          Requests, errors, logs, traces, metrics, uptime and alerts for your .NET and Node.js apps, on your own
           servers. One <code>docker compose</code> stack, no SaaS, no per-seat pricing, no data leaving
           your network.
         </p>
@@ -80,11 +80,12 @@ const description =
     opts.Sender.ConnectionString = <span class="tk-var">connectionString</span>);
 <span class="tk-com">// …</span>
 app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
+            <p>Node.js? <code>npm install @metriquee/node</code> and <a href={DOCS.sdkNode}>one small file</a>.</p>
           </li>
         </ol>
         <p class="steps__more">
           <a class="link-arrow" href={DOCS.quickStart}>Read the quick start <Icon name="arrow" size={16} /></a>
-          <a class="link-arrow" href={DOCS.otel}>Not .NET? Send spans with any OpenTelemetry SDK <Icon name="arrow" size={16} /></a>
+          <a class="link-arrow" href={DOCS.otel}>Another language? Send spans with any OpenTelemetry SDK <Icon name="arrow" size={16} /></a>
         </p>
       </div>
     </section>
@@ -121,7 +122,7 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
         <div class="flow" role="img" aria-label="Write path: your apps send to the ingest API, which queues in RabbitMQ; the worker stores in MongoDB and Elasticsearch. Read path: your team uses the dashboard, which reads through the Query API from MongoDB and Elasticsearch.">
           <div class="flow__lane">
             <span class="flow__label">Write path</span>
-            <div class="flow__node flow__node--edge"><strong>Your apps</strong><span>.NET SDK or OpenTelemetry</span></div>
+            <div class="flow__node flow__node--edge"><strong>Your apps</strong><span>.NET, Node.js or OpenTelemetry</span></div>
             <span class="flow__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
             <div class="flow__node"><strong>Ingest API</strong><span>key check, enqueue, 202</span></div>
             <span class="flow__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
@@ -217,7 +218,7 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
     <section class="section cta" aria-labelledby="cta-title">
       <div class="container cta__inner">
         <h2 id="cta-title">Free, open source, yours to run.</h2>
-        <p>Platform AGPL-3.0, .NET SDK Apache-2.0. No paid tiers, no license keys.</p>
+        <p>Platform AGPL-3.0, SDKs Apache-2.0. No paid tiers, no license keys.</p>
         <div class="hero__cta">
           <a class="btn btn-primary" href={DOCS.quickStart}>Get started <Icon name="arrow" size={18} /></a>
           <a class="btn" href={DOCS.intro}>Read the docs</a>
