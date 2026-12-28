@@ -27,5 +27,6 @@ OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=
 - A span keeps at most 64 attributes (values cut at 4 KB) and 32 events; one request is at most 10 MB.
 
 <Aside>
-Only traces are taken over OTLP. Requests, exceptions, logs, metrics and health come from the .NET SDK.
+Only traces are taken over OTLP. Requests, exceptions, logs, metrics and health come from the
+[.NET](/docs/sdk/dotnet/) and [Node.js](/docs/sdk/nodejs/) SDKs.
 </Aside>

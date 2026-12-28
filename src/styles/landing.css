@@ -564,7 +564,7 @@ ol {
 }
 .steps__list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: var(--sp-lg);
   margin-top: var(--sp-xxxl);
 }
@@ -575,6 +575,9 @@ ol {
   gap: var(--sp-md);
   padding: var(--sp-xl);
   min-width: 0;
+}
+.step--wide {
+  grid-column: 1 / -1;
 }
 .step h3 {
   font-size: var(--fs-subtitle);
@@ -638,11 +641,106 @@ ol {
 .tk-var {
   color: #ffcb4d;
 }
-.tk-fn {
-  color: #6cb2ff;
+
+/* SDK picker (step 3): a tab for each platform, the shared set-up on the left, the app on the right */
+.sdk__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-xs);
 }
-.tk-com {
-  color: #8fa0ad;
+.sdk__tabs [role='tab'] {
+  padding: 8px 16px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-circle);
+  cursor: pointer;
+}
+.sdk__tabs [role='tab']:hover {
+  color: var(--text);
+  border-color: var(--text-3);
+}
+.sdk__tabs [role='tab'][aria-selected='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.sdk__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 11fr);
+  gap: var(--sp-lg);
+  margin-top: var(--sp-lg);
+}
+.sdk__panel[hidden] {
+  display: none;
+}
+.sdk__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-lg);
+  min-width: 0;
+}
+.sdk__guide {
+  grid-column: 1 / -1;
+}
+.snippet {
+  position: relative;
+  margin: 0;
+}
+.snippet__title {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin-bottom: 4px;
+  padding-right: 40px;
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+}
+.snippet .code {
+  --astro-code-background: #0a1317;
+  --astro-code-foreground: #e4e9ee;
+  --astro-code-token-constant: #ffcb4d;
+  --astro-code-token-string: #8fe0a4;
+  --astro-code-token-string-expression: #8fe0a4;
+  --astro-code-token-comment: #8fa0ad;
+  --astro-code-token-keyword: #c3a6ff;
+  --astro-code-token-parameter: #e4e9ee;
+  --astro-code-token-function: #6cb2ff;
+  --astro-code-token-punctuation: #e4e9ee;
+  --astro-code-token-link: #8fe0a4;
+}
+.snippet__copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-lg);
+  cursor: pointer;
+}
+.snippet__copy:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.snippet__copy[data-copied] .install__icon-done {
+  display: block;
+}
+.snippet__copy[data-copied] .install__icon-copy {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .sdk__panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Features */
