@@ -3,6 +3,7 @@ import Landing from '../layouts/Landing.astro';
 import SiteHeader from '../components/landing/SiteHeader.astro';
 import SiteFooter from '../components/landing/SiteFooter.astro';
 import InstallCommand from '../components/landing/InstallCommand.astro';
+import SdkPicker from '../components/landing/SdkPicker.astro';
 import Story from '../components/landing/Story.astro';
 import Icon from '../components/landing/Icon.astro';
 import { features, sizes } from '../data/landing';
@@ -59,7 +60,7 @@ const description =
     <section class="section steps" aria-labelledby="steps-title">
       <div class="container">
         <p class="kicker">Five minutes to first data</p>
-        <h2 id="steps-title">Install the stack, register an app, add two lines.</h2>
+        <h2 id="steps-title">Install the stack, register an app, add the SDK.</h2>
         <ol class="steps__list">
           <li class="card step">
             <span class="step__num" aria-hidden="true">1</span>
@@ -72,15 +73,11 @@ const description =
             <p>Click <strong>Register app</strong> and copy the connection string.</p>
             <pre class="code"><code><span class="tk-str">https://</span><span class="tk-var">&lt;ingest key&gt;</span><span class="tk-str">@metriquee.example.com/ingest</span></code></pre>
           </li>
-          <li class="card step">
+          <li class="card step step--wide">
             <span class="step__num" aria-hidden="true">3</span>
             <h3>Add the SDK</h3>
-            <p><code>dotnet add package Metriquee.NetCore</code>, then in <code>Program.cs</code>:</p>
-            <pre class="code"><code>builder.Services.<span class="tk-fn">AddMetriquee</span>(opts =&gt;
-    opts.Sender.ConnectionString = <span class="tk-var">connectionString</span>);
-<span class="tk-com">// …</span>
-app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
-            <p>Node.js? <code>npm install @metriquee/node</code> and <a href={DOCS.sdkNode}>one small file</a>.</p>
+            <p>Pick your platform. Each tab has the whole setup.</p>
+            <SdkPicker id="sdk-picker" />
           </li>
         </ol>
         <p class="steps__more">
@@ -230,9 +227,12 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
 </Landing>
 
 <script>
-  // Accessible tabs (the install command): click or arrow keys.
+  // Accessible tabs (the install command, the SDK picker): click or arrow keys.
   for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>(':scope > [role="tablist"] > [role="tab"]'));
+    const label = (tab: HTMLButtonElement) => tab.textContent?.trim() ?? '';
+    // Same storage key as Starlight's synced tabs, so the docs open on the platform chosen here.
+    const storageKey = root.dataset.tabsSync && `starlight-synced-tabs__${root.dataset.tabsSync}`;
     const select = (tab: HTMLButtonElement, focus = false) => {
       for (const t of tabs) {
         const on = t === tab;
@@ -243,13 +243,31 @@ app.<span class="tk-fn">UseMetriquee</span>();</code></pre>
       }
       if (focus) tab.focus();
     };
+    const choose = (tab: HTMLButtonElement, focus = false) => {
+      select(tab, focus);
+      if (!storageKey) return;
+      try {
+        localStorage.setItem(storageKey, label(tab));
+      } catch {
+        /* storage blocked: the choice lasts for this page */
+      }
+    };
+    if (storageKey) {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        const tab = tabs.find((t) => label(t) === saved);
+        if (tab) select(tab);
+      } catch {
+        /* storage blocked: stay on the first tab */
+      }
+    }
     tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('click', () => choose(tab));
       tab.addEventListener('keydown', (e) => {
         const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (e.key === 'Home') select(tabs[0], true);
-        else if (e.key === 'End') select(tabs[tabs.length - 1], true);
-        else if (step) select(tabs[(i + step + tabs.length) % tabs.length], true);
+        if (e.key === 'Home') choose(tabs[0], true);
+        else if (e.key === 'End') choose(tabs[tabs.length - 1], true);
+        else if (step) choose(tabs[(i + step + tabs.length) % tabs.length], true);
         else return;
         e.preventDefault();
       });

@@ -1,0 +1,68 @@
+---
+import { Code } from 'astro:components';
+import Icon from './Icon.astro';
+import { platforms } from '../../data/platforms';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+{/* data-tabs-sync: the choice is remembered and shared with the docs' `syncKey="sdk"` tabs */}
+<div class="sdk" data-tabs data-tabs-sync="sdk">
+  <div class="sdk__tabs" role="tablist" aria-label="Your platform">
+    {
+      platforms.map((p, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-tab-${p.key}`}
+          aria-controls={`${id}-panel-${p.key}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {p.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    platforms.map((p, i) => (
+      <div
+        class="sdk__panel"
+        role="tabpanel"
+        id={`${id}-panel-${p.key}`}
+        aria-labelledby={`${id}-tab-${p.key}`}
+        hidden={i !== 0}
+      >
+        {[p.setup, [p.app]].map((column) => (
+          <div class="sdk__column">
+            {column.map((s) => (
+              <figure class="snippet">
+                <figcaption class="snippet__title">{s.title}</figcaption>
+                <div class="snippet__code" data-copy-source>
+                  <Code code={s.code} lang={s.lang} theme="css-variables" class="code" />
+                </div>
+                <button
+                  class="snippet__copy"
+                  type="button"
+                  data-copy
+                  aria-label={`Copy: ${p.label}, ${s.title}`}
+                >
+                  <Icon name="copy" size={16} class="install__icon-copy" />
+                  <Icon name="check" size={16} class="install__icon-done" />
+                </button>
+              </figure>
+            ))}
+          </div>
+        ))}
+        <p class="sdk__guide">
+          <a class="link-arrow" href={p.guide.href}>
+            {p.guide.label} <Icon name="arrow" size={16} />
+          </a>
+        </p>
+      </div>
+    ))
+  }
+</div>
