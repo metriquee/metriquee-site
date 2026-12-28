@@ -74,7 +74,7 @@ machine: **Docker with Compose is the only requirement**.
    ```
 
    </TabItem>
-   <TabItem label="Node.js">
+   <TabItem label="Express">
 
    ```bash
    npm install @metriquee/node
@@ -107,10 +107,105 @@ machine: **Docker with Compose is the only requirement**.
    node --import ./instrument.js app.js
    ```
 
-   Fastify, NestJS, Next.js and apps without a framework: see the [Node.js SDK](/docs/sdk/nodejs/#frameworks).
+   </TabItem>
+   <TabItem label="Fastify">
+
+   ```bash
+   npm install @metriquee/node
+   ```
+
+   ```js title="instrument.js"
+   import { init } from '@metriquee/node';
+
+   init({ connectionString: process.env.METRIQUEE_CONNECTION_STRING });
+   ```
+
+   ```js title="app.js" {2,5}
+   import Fastify from 'fastify';
+   import { metriquee } from '@metriquee/node/fastify';
+
+   const app = Fastify();
+   await app.register(metriquee); // before the routes
+
+   app.get('/', async () => 'Hello');
+
+   await app.listen({ port: 3000 });
+   ```
+
+   Put the connection string in an environment variable, not in source control, and load
+   `instrument.js` before the app:
+
+   ```bash
+   export METRIQUEE_CONNECTION_STRING="http://<ingest key>@192.168.1.50:8380/ingest"
+   node --import ./instrument.js app.js
+   ```
+
+   </TabItem>
+   <TabItem label="NestJS">
+
+   ```bash
+   npm install @metriquee/node
+   ```
+
+   ```ts title="src/instrument.ts"
+   import { init } from '@metriquee/node';
+
+   init({ connectionString: process.env.METRIQUEE_CONNECTION_STRING });
+   ```
+
+   ```ts title="src/app.module.ts" {2,5}
+   import { Module } from '@nestjs/common';
+   import { MetriqueeModule } from '@metriquee/node/nestjs';
+
+   @Module({
+     imports: [MetriqueeModule /* , … */],
+   })
+   export class AppModule {}
+   ```
+
+   Put the connection string in an environment variable, not in source control, and load
+   the compiled `instrument.js` before the app:
+
+   ```bash
+   export METRIQUEE_CONNECTION_STRING="http://<ingest key>@192.168.1.50:8380/ingest"
+   node --import ./dist/instrument.js dist/main.js
+   ```
+
+   </TabItem>
+   <TabItem label="Next.js">
+
+   ```bash
+   npm install @metriquee/node
+   ```
+
+   Create `instrumentation.ts` next to your `app` folder. Next.js loads it itself:
+
+   ```ts title="instrumentation.ts"
+   export async function register() {
+     if (process.env.NEXT_RUNTIME === 'nodejs') {
+       const { init } = await import('@metriquee/node');
+       init({
+         connectionString: process.env.METRIQUEE_CONNECTION_STRING,
+         http: { excludedPaths: ['/_next'] }, // scripts, styles and images
+       });
+     }
+   }
+
+   export { onRequestError } from '@metriquee/node/nextjs';
+   ```
+
+   Put the connection string in an environment variable, not in source control:
+
+   ```bash
+   export METRIQUEE_CONNECTION_STRING="http://<ingest key>@192.168.1.50:8380/ingest"
+   npx next build && npx next start
+   ```
 
    </TabItem>
    </Tabs>
+
+   A Node.js app without a framework, or one in CommonJS: see the [Node.js SDK](/docs/sdk/nodejs/#set-it-up). Another
+   language: send traces with [OpenTelemetry](/docs/sdk/opentelemetry/).
 
 5. **Run your app and send a few requests.** The app's **Overview** page fills within a few seconds.
 

@@ -130,3 +130,13 @@ h1#_top {
 .card {
   border-radius: var(--r-xl);
 }
+
+/* Tabs: on a phone the tabs wrap, so the chosen one is never out of sight */
+starlight-tabs [role='tab'] {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  starlight-tabs [role='tablist'] {
+    flex-wrap: wrap;
+  }
+}

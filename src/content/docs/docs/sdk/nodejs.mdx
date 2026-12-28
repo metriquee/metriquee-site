@@ -3,7 +3,7 @@ title: Node.js SDK
 description: Add @metriquee/node to an Express, Fastify, NestJS or Next.js app, and everything it collects, from errors and logs to traces and health checks.
 ---
 
-import { Steps, Aside } from '@astrojs/starlight/components';
+import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
 `@metriquee/node` is the Node.js SDK for Metriquee (**Node.js 22.15+**, ESM and CommonJS, Apache-2.0).
 One small file gives you, in your Metriquee dashboard:
@@ -26,7 +26,19 @@ before anything is sent.
    npm install @metriquee/node
    ```
 
-2. **Start the SDK in a file of its own.**
+2. **Set the connection string.** In the dashboard, **Register app** shows it once:
+   `https://<ingest key>@metriquee.example.com/ingest`. Keep it out of source control.
+
+   ```bash
+   export METRIQUEE_CONNECTION_STRING="https://mq_live_abc123@metriquee.example.com/ingest"
+   ```
+
+3. **Add the SDK to your app.** Pick your framework:
+
+   <Tabs syncKey="sdk">
+   <TabItem label="Express">
+
+   Express 4 and 5.
 
    ```js title="instrument.js"
    import { init } from '@metriquee/node';
@@ -34,114 +46,147 @@ before anything is sent.
    init({ connectionString: process.env.METRIQUEE_CONNECTION_STRING });
    ```
 
-   In a CommonJS app the first line is `const { init } = require('@metriquee/node');`.
+   ```js title="app.js" {2,5,9}
+   import express from 'express';
+   import { metriquee, metriqueeErrorHandler } from '@metriquee/node/express';
 
-3. **Load it before your app.**
+   const app = express();
+   app.use(metriquee()); // before everything else
+
+   app.get('/', (req, res) => res.send('Hello'));
+
+   app.use(metriqueeErrorHandler()); // after the routes
+   app.listen(3000);
+   ```
+
+   Start it with the SDK loaded first:
 
    ```bash
    node --import ./instrument.js app.js
    ```
 
-   The order matters: traces and the logs of winston work by changing modules as they are loaded. Where
-   you cannot change the command, set `NODE_OPTIONS="--import ./instrument.js"`. Next.js is the
-   exception, see [below](#nextjs).
+   `metriqueeErrorHandler` goes before your own error handlers. Before Express 5.3, the parameters in the path of a
+   mounted router (`app.use('/shops/:shop', router)`) are not known: that part of the template has the value from the URL.
 
-4. **Set the connection string.** In the dashboard, **Register app** shows it once:
-   `https://<ingest key>@metriquee.example.com/ingest`. Keep it out of source control.
+   </TabItem>
+   <TabItem label="Fastify">
 
-   ```bash
-   export METRIQUEE_CONNECTION_STRING="https://mq_live_abc123@metriquee.example.com/ingest"
+   Fastify 5.
+
+   ```js title="instrument.js"
+   import { init } from '@metriquee/node';
+
+   init({ connectionString: process.env.METRIQUEE_CONNECTION_STRING });
    ```
 
-5. **Add your [framework](#frameworks)** for route templates and errors.
+   ```js title="app.js" {2,5}
+   import Fastify from 'fastify';
+   import { metriquee } from '@metriquee/node/fastify';
 
-6. **Run the app** and send it a request. The app's **Overview** page fills within a few seconds.
+   const app = Fastify();
+   await app.register(metriquee); // before the routes
+
+   app.get('/', async () => 'Hello');
+
+   await app.listen({ port: 3000 });
+   ```
+
+   Start it with the SDK loaded first:
+
+   ```bash
+   node --import ./instrument.js app.js
+   ```
+
+   </TabItem>
+   <TabItem label="NestJS">
+
+   NestJS 10, 11 and 12, with the Express or the Fastify adapter.
+
+   ```ts title="src/instrument.ts"
+   import { init } from '@metriquee/node';
+
+   init({ connectionString: process.env.METRIQUEE_CONNECTION_STRING });
+   ```
+
+   ```ts title="src/app.module.ts" {2,5}
+   import { Module } from '@nestjs/common';
+   import { MetriqueeModule } from '@metriquee/node/nestjs';
+
+   @Module({
+     imports: [MetriqueeModule /* , … */],
+   })
+   export class AppModule {}
+   ```
+
+   Start the compiled app with the SDK loaded first:
+
+   ```bash
+   node --import ./dist/instrument.js dist/main.js
+   ```
+
+   </TabItem>
+   <TabItem label="Next.js">
+
+   Next.js 15 and 16, started with `next start`. Next.js loads the SDK itself, so there is no `--import`.
+
+   Create `instrumentation.ts` next to your `app` folder:
+
+   ```ts title="instrumentation.ts"
+   export async function register() {
+     if (process.env.NEXT_RUNTIME === 'nodejs') {
+       const { init } = await import('@metriquee/node');
+       init({
+         connectionString: process.env.METRIQUEE_CONNECTION_STRING,
+         http: { excludedPaths: ['/_next'] }, // scripts, styles and images
+       });
+     }
+   }
+
+   export { onRequestError } from '@metriquee/node/nextjs';
+   ```
+
+   - Code that runs in the **Edge runtime** is not covered: the request is collected, its errors and logs are not.
+   - The first request, which Next.js holds until `register` has run, is not collected.
+   - If the logs of pino or winston are missing, add the library to `serverExternalPackages` in `next.config`.
+   - Serverless platforms, such as Vercel, are not tested.
+
+   </TabItem>
+   <TabItem label="No framework">
+
+   ```js title="instrument.js"
+   import { init } from '@metriquee/node';
+
+   init({ connectionString: process.env.METRIQUEE_CONNECTION_STRING });
+   ```
+
+   Start the app with the SDK loaded first:
+
+   ```bash
+   node --import ./instrument.js app.js
+   ```
+
+   Nothing else to add: requests, uncaught errors, logs, metrics and traces work. An error that you answer yourself is
+   sent with [`captureException`](#errors-user-and-tags).
+
+   </TabItem>
+   </Tabs>
+
+4. **Run the app** and send it a request. The app's **Overview** page fills within a few seconds.
 
 </Steps>
+
+Requests are collected in every app that uses Node's HTTP server. The integration of a framework adds what only
+the framework knows: the route template, and the errors it answers itself.
+
+**CommonJS.** Use `require` in place of `import`, for example `const { init } = require('@metriquee/node');`.
+
+**Load order.** `--import` matters: traces and the logs of winston work by changing modules as they are loaded. Where
+you cannot change the command, set `NODE_OPTIONS="--import ./instrument.js"`.
 
 <Aside>
 Without a connection string nothing is collected and nothing is sent, and the app works as if the SDK was
 not there. A malformed one stops the app at start with a clear message.
 </Aside>
-
-## Frameworks
-
-Requests are collected in every app that uses Node's HTTP server. The integration of a framework adds what only
-the framework knows: the route template, and the errors it answers itself.
-
-### Express
-
-Express 4 and 5.
-
-```js
-import express from "express";
-import { metriquee, metriqueeErrorHandler } from "@metriquee/node/express";
-
-const app = express();
-app.use(metriquee()); // before everything else
-
-app.get("/orders/:id", getOrder);
-
-app.use(metriqueeErrorHandler()); // after the routes, before your own error handlers
-```
-
-Before Express 5.3, the parameters in the path of a mounted router (`app.use("/shops/:shop", router)`) are not
-known: that part of the template has the value from the URL.
-
-### Fastify
-
-Fastify 5.
-
-```js
-import Fastify from "fastify";
-import { metriquee } from "@metriquee/node/fastify";
-
-const app = Fastify();
-await app.register(metriquee); // before the routes
-```
-
-### NestJS
-
-NestJS 10, 11 and 12, with the Express or the Fastify adapter.
-
-```ts
-import { Module } from "@nestjs/common";
-import { MetriqueeModule } from "@metriquee/node/nestjs";
-
-@Module({ imports: [MetriqueeModule /* , … */] })
-export class AppModule {}
-```
-
-Start the compiled app with `node --import ./dist/instrument.js dist/main.js`.
-
-### Next.js
-
-Next.js 15 and 16, started with `next start`. Next.js loads the SDK itself, so there is
-no `--import`; create `instrumentation.ts` next to your `app` folder:
-
-```ts
-export async function register() {
-  if (process.env.NEXT_RUNTIME === "nodejs") {
-    const { init } = await import("@metriquee/node");
-    init({
-      connectionString: process.env.METRIQUEE_CONNECTION_STRING,
-      http: { excludedPaths: ["/_next"] }, // scripts, styles and images
-    });
-  }
-}
-
-export { onRequestError } from "@metriquee/node/nextjs";
-```
-
-- Code that runs in the **Edge runtime** is not covered: the request is collected, its errors and logs are not.
-- The first request, which Next.js holds until `register` has run, is not collected.
-- If the logs of pino or winston are missing, add the library to `serverExternalPackages` in `next.config`.
-- Serverless platforms, such as Vercel, are not tested.
-
-### Without a framework
-
-Nothing to add: requests, uncaught errors, logs, metrics and traces work. An error that you answer yourself is
-sent with [`captureException`](#errors-user-and-tags).
 
 ## Errors, user and tags
 
@@ -356,7 +401,7 @@ wrong or was deleted.
 **"init was called after the app had started to listen".** The app was loaded before the SDK. Use
 `node --import ./instrument.js app.js`.
 
-**Requests arrive, but without a route template or without errors.** The [framework's](#frameworks) integration
+**Requests arrive, but without a route template or without errors.** The [framework's](#set-it-up) integration
 is missing, or `metriquee()` is added after the routes.
 
 **An error is missing.** It was answered with a 4xx status, its name is in `exceptions.excludedTypes`, or
